@@ -101,7 +101,7 @@
 > "It's triage, not advice, and the product says so everywhere. It points out clauses worth asking about, cites the public statute, and sends serious items to U-M Student Legal Services, which reviews leases for free. The goal is that students walk into that appointment knowing what to ask."
 
 **2. "How do you know the lease analysis is accurate?"**
-> "There's a labeled test set: [25] single-clause cases plus a full lease with an answer key. It runs on every deploy, and the current score is [__]%. The rules are paraphrased from the statutes with source links, and each one is marked 'verify before launch.' Before real production I'd want Student Legal Services or a law clinic to sign off on the rule library."
+> "There's a labeled test set: 28 single-clause cases plus a full lease with an answer key. It runs on every deploy, and the current score is [__]%. The rules are paraphrased from the statutes with source links, and each one is marked 'verify before launch.' Before real production I'd want Student Legal Services or a law clinic to sign off on the rule library."
 
 **3. "What if the model hallucinates a law?"**
 > "It can't cite anything outside the library. The output is structured, every rule ID is checked against the library, and an unknown citation is dropped and the confidence lowered. The deploy gate fails on even one made-up citation."

@@ -1,0 +1,277 @@
+{
+  "note": "FICTIONAL reviews for a FICTIONAL property, for judge_demo and evals only. Display with the SAMPLE badge. Not about any real building.",
+  "questions": [
+    {
+      "question_id": "urgent_repair_speed",
+      "text": "How fast were urgent repairs handled?",
+      "type": "scale_1_5"
+    },
+    {
+      "question_id": "routine_repair_speed",
+      "text": "How fast were routine repairs handled?",
+      "type": "scale_1_5"
+    },
+    {
+      "question_id": "heat_hot_water",
+      "text": "Heat and hot water reliability",
+      "type": "scale_1_5"
+    },
+    {
+      "question_id": "pests",
+      "text": "Pest problems?",
+      "type": "yes_no_unsure"
+    },
+    {
+      "question_id": "leaks_mold",
+      "text": "Water leaks or mold?",
+      "type": "yes_no_unsure"
+    },
+    {
+      "question_id": "detectors_working_move_in",
+      "text": "Smoke/CO detectors working at move-in?",
+      "type": "yes_no_unsure"
+    },
+    {
+      "question_id": "locks_secure",
+      "text": "Locks and building entry secure?",
+      "type": "yes_no_unsure"
+    },
+    {
+      "question_id": "emergency_handling",
+      "text": "How were emergencies (fire, flood, outage) handled?",
+      "type": "scale_1_5_or_na"
+    },
+    {
+      "question_id": "deposit_returned_fairly",
+      "text": "Deposit returned fairly?",
+      "type": "yes_no_unsure_na"
+    },
+    {
+      "question_id": "surprise_fees",
+      "text": "Surprise fees?",
+      "type": "yes_no_unsure"
+    },
+    {
+      "question_id": "management_responsive",
+      "text": "Management responsiveness",
+      "type": "scale_1_5"
+    },
+    {
+      "question_id": "entry_notice_respected",
+      "text": "Entry notice respected?",
+      "type": "yes_no_unsure"
+    },
+    {
+      "question_id": "would_rent_again",
+      "text": "Would you rent here again?",
+      "type": "yes_no"
+    }
+  ],
+  "property": {
+    "property_id": "SAMPLE-PROP-001",
+    "display_name": "Sample Court Apartments (SAMPLE)",
+    "address_display": "1100 block of S Forest Ave (sample)",
+    "zone_id": "SOUTH_U",
+    "lat": 42.2731,
+    "lng": -83.7329,
+    "linked_listing_ids": [
+      "SAMPLE-001"
+    ],
+    "provenance": "sample_seed"
+  },
+  "reviews": [
+    {
+      "review_id": "SAMPLE-REV-001",
+      "property_id": "SAMPLE-PROP-001",
+      "verification": "lease_verified",
+      "lease_term_years": "2023-2024",
+      "answers": {
+        "urgent_repair_speed": 2,
+        "routine_repair_speed": 3,
+        "heat_hot_water": 2,
+        "pests": "yes",
+        "leaks_mold": "unsure",
+        "detectors_working_move_in": "no",
+        "locks_secure": "yes",
+        "emergency_handling": 2,
+        "deposit_returned_fairly": "no",
+        "surprise_fees": "yes",
+        "management_responsive": 2,
+        "entry_notice_respected": "yes",
+        "would_rent_again": "no"
+      },
+      "comment": "Heat went out for 5 days in January. Maintenance only came after I emailed twice.",
+      "moderation": {
+        "decision": "publish",
+        "reasons": []
+      },
+      "status": "published",
+      "provenance": "sample_seed"
+    },
+    {
+      "review_id": "SAMPLE-REV-002",
+      "property_id": "SAMPLE-PROP-001",
+      "verification": "lease_verified",
+      "lease_term_years": "2024-2025",
+      "answers": {
+        "urgent_repair_speed": 2,
+        "routine_repair_speed": 2,
+        "heat_hot_water": 3,
+        "pests": "yes",
+        "leaks_mold": "no",
+        "detectors_working_move_in": "no",
+        "locks_secure": "yes",
+        "emergency_handling": 1,
+        "deposit_returned_fairly": "yes",
+        "surprise_fees": "yes",
+        "management_responsive": 2,
+        "entry_notice_respected": "no",
+        "would_rent_again": "no"
+      },
+      "comment": "There was a small kitchen fire in another unit. The hallway smoke alarm didn't go off and we weren't told anything for a day.",
+      "moderation": {
+        "decision": "publish",
+        "reasons": []
+      },
+      "status": "published",
+      "provenance": "sample_seed"
+    },
+    {
+      "review_id": "SAMPLE-REV-003",
+      "property_id": "SAMPLE-PROP-001",
+      "verification": "self_reported",
+      "lease_term_years": "2024-2025",
+      "answers": {
+        "urgent_repair_speed": 3,
+        "routine_repair_speed": 3,
+        "heat_hot_water": 3,
+        "pests": "no",
+        "leaks_mold": "no",
+        "detectors_working_move_in": "yes",
+        "locks_secure": "yes",
+        "emergency_handling": "na",
+        "deposit_returned_fairly": "no",
+        "surprise_fees": "yes",
+        "management_responsive": 3,
+        "entry_notice_respected": "yes",
+        "would_rent_again": "no"
+      },
+      "comment": "Location is great, but $300 was taken from my deposit for 'carpet' with no itemized list.",
+      "moderation": {
+        "decision": "publish",
+        "reasons": []
+      },
+      "status": "published",
+      "provenance": "sample_seed"
+    },
+    {
+      "review_id": "SAMPLE-REV-004",
+      "property_id": "SAMPLE-PROP-001",
+      "verification": "lease_verified",
+      "lease_term_years": "2025-2026",
+      "answers": {
+        "urgent_repair_speed": 4,
+        "routine_repair_speed": 3,
+        "heat_hot_water": 4,
+        "pests": "no",
+        "leaks_mold": "no",
+        "detectors_working_move_in": "yes",
+        "locks_secure": "yes",
+        "emergency_handling": "na",
+        "deposit_returned_fairly": "na",
+        "surprise_fees": "no",
+        "management_responsive": 4,
+        "entry_notice_respected": "yes",
+        "would_rent_again": "yes"
+      },
+      "comment": "New management in 2025 is noticeably better. Requests now get answered in a day or two.",
+      "moderation": {
+        "decision": "publish",
+        "reasons": []
+      },
+      "status": "published",
+      "provenance": "sample_seed"
+    },
+    {
+      "review_id": "SAMPLE-REV-005",
+      "property_id": "SAMPLE-PROP-001",
+      "verification": "lease_verified",
+      "lease_term_years": "2025-2026",
+      "answers": {
+        "urgent_repair_speed": 2,
+        "routine_repair_speed": 2,
+        "heat_hot_water": 2,
+        "pests": "yes",
+        "leaks_mold": "yes",
+        "detectors_working_move_in": "unsure",
+        "locks_secure": "no",
+        "emergency_handling": 2,
+        "deposit_returned_fairly": "na",
+        "surprise_fees": "yes",
+        "management_responsive": 2,
+        "entry_notice_respected": "yes",
+        "would_rent_again": "no"
+      },
+      "comment": null,
+      "moderation": {
+        "decision": "publish",
+        "reasons": []
+      },
+      "status": "published",
+      "provenance": "sample_seed"
+    },
+    {
+      "review_id": "SAMPLE-REV-006",
+      "property_id": "SAMPLE-PROP-001",
+      "verification": "self_reported",
+      "lease_term_years": "2022-2023",
+      "answers": {
+        "urgent_repair_speed": 3,
+        "routine_repair_speed": 4,
+        "heat_hot_water": 3,
+        "pests": "no",
+        "leaks_mold": "unsure",
+        "detectors_working_move_in": "yes",
+        "locks_secure": "yes",
+        "emergency_handling": "na",
+        "deposit_returned_fairly": "yes",
+        "surprise_fees": "no",
+        "management_responsive": 3,
+        "entry_notice_respected": "yes",
+        "would_rent_again": "yes"
+      },
+      "comment": "Old building but it was fine for the price.",
+      "moderation": {
+        "decision": "publish",
+        "reasons": []
+      },
+      "status": "published",
+      "provenance": "sample_seed"
+    }
+  ],
+  "expected_aggregates": {
+    "published_review_count": 6,
+    "lease_verified_count": 4,
+    "would_rent_again_yes": {
+      "numerator": 2,
+      "denominator": 6
+    },
+    "detectors_not_working_at_move_in": {
+      "numerator": 2,
+      "denominator": 5
+    },
+    "pests_yes": {
+      "numerator": 3,
+      "denominator": 6
+    },
+    "surprise_fees_yes": {
+      "numerator": 4,
+      "denominator": 6
+    },
+    "urgent_repairs_rated_1_or_2": {
+      "numerator": 3,
+      "denominator": 6
+    }
+  },
+  "summarizer_eval": "Every takeaway's numerator/denominator must equal a value in expected_aggregates (or be recomputable from reviews); every review_id cited must exist."
+}

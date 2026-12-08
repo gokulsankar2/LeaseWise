@@ -26,7 +26,7 @@ The judges care most about whether this is **scalable, technically sound, and pr
 
 ## Product: "LeaseWise"
 
-**One sentence:** A single platform where any U-M student can find an apartment that fits their budget *and* their class schedule, have an AI check the lease for unfair or illegal clauses before they sign, and see exactly what their daily commute will look like.
+**One sentence:** A single platform where any U-M student can find an apartment that fits their budget *and* their class schedule, have an AI check the lease for unfair or illegal clauses before they sign, see exactly what their daily commute will look like, and learn what verified past tenants experienced in that building.
 
 **Users:** Any U-M Ann Arbor student, whether undergrad, grad, or Central or North Campus based. Each feature works **on its own or together.** A student who already has an apartment can use only Lease Check or only Commute Planner.
 
@@ -79,8 +79,39 @@ The judges care most about whether this is **scalable, technically sound, and pr
   - **Calendar export:** an `.ics` file with "Leave now" reminder events.
 - **Reliability modeling:** log real-time Magic Bus and TheRide predictions and arrivals over time to build p50 and p85 ride and wait times by route, stop, hour and weekday. **Until enough history exists**, fall back to scheduled GTFS times plus a configurable delay buffer, then to `data/zone_travel_fallback.json`. Always label which tier produced each estimate: `live`, `historical`, `scheduled`, or `fallback`.
 
+### Feature D: Building Reports (verified renter reviews)
+**Why:** the warning signs about a bad building usually already exist, in past tenants' experiences, but they're scattered and hard to find before you sign. Building Reports collect them in a way that is trustworthy, fair, and safe for reviewers.
+
+- **Verified renters only.** A student can review an address only if (a) they uploaded a lease for that address in Feature B, or (b) they're signed in with @umich.edu and confirm their lease term and address, with the badge "self-reported" instead of "lease-verified". Show the verification level on every review. One review per student per address per lease term.
+- **Structured first.** The core of a review is a fixed questionnaire (1–5 scale or yes/no/unsure):
+  - maintenance: how fast urgent repairs were handled and how fast routine ones were
+  - heat and hot water reliability; pests; noise; water leaks or mold
+  - safety: smoke and CO detectors working at move-in, secure locks and entry, how emergencies (fire, flood, outage) were handled
+  - money: was the deposit returned fairly, were there surprise fees, were utility costs as advertised
+  - management: responsiveness, respect for entry notice, honored the lease
+  - "Would you rent here again?" (yes/no)
+- **One optional comment (max 600 characters).** An AI screen runs before it's published (see the Review Moderation agent in 03_AGENT_SYSTEM_PROMPTS.md). It blocks or holds anything that names private individuals (staff names, neighbors, other tenants), accuses anyone of a crime, makes threats, contains personal info (phones, emails, unit numbers), or makes claims about protected characteristics. Allowed: first-hand experiences of the building and its management ("my heat was out for 5 days in January"). Held comments go to an admin moderation queue. The reviewer sees why, and can edit and resubmit.
+- **Reviewer safety (k-anonymity).** Show nothing for an address until it has **at least 3 published reviews**. Show results only as combined numbers (percentages, medians, counts), never reviewer names. Show the lease term as a year range only ("2024–2026"), never exact dates. Quoted comments are shown without names, and only after the 3-review threshold.
+- **AI summary with sources.** A Building Report card shows 3–5 plain-English takeaways, each with counts and a link to the reviews behind it (for example, "4 of 6 renters said urgent repairs took more than 3 days"). Every takeaway must cite review IDs and come from the stored answers; nothing invented. The card always shows "Based on N verified reviews, last updated …".
+- **Fairness.** Reviews are about the **building and its management only**. Never about neighbors, the neighborhood's residents, or demographics. No "safe area" claims. Building Reports must not use protected characteristics or proxies for them.
+- **Abuse and due process.**
+  - Rate-limit review submissions.
+  - Flag duplicate review patterns (similar text across accounts).
+  - "Report this review" button.
+  - Landlords or managers may post one public reply per review, after verifying through the admin team.
+  - Every moderation decision is logged in `AuditEvent`.
+  - Reviews older than 4 years are hidden from the summary by default.
+- **Integration:**
+  - Feature A adds a "Renter experience" score component when a report exists, with an adjustable weight.
+  - Listing cards show a Building Report badge.
+  - The router answers "What do past tenants say about this place?"
+  - After a student uploads a lease in Feature B, prompt: "Lived here before? Help the next student. Leave a 2-minute review."
+- **Cold start (demo day):**
+  - Load `data/sample_reviews.json` into the `judge_demo` account only, labeled SAMPLE.
+  - A real address with fewer than 3 reviews shows "1 of 3 reviews needed before this report is visible". That screen proves the privacy rule works and is shown on purpose in the demo.
+
 ### The unified assistant
-- One chat entry point. A **router** sends each request to the Match, Lease or Commute agent, or to several of them in order ("Compare these 2 apartments for my schedule and check the lease on the cheaper one").
+- One chat entry point. A **router** sends each request to the Match, Lease, Commute or Building Report agent, or to several of them in order ("Compare these 2 apartments for my schedule and check the lease on the cheaper one").
 - Agents share context through the student's profile (schedule, saved listings, uploaded leases). They never share across users.
 
 ---
@@ -114,6 +145,7 @@ The judges care most about whether this is **scalable, technically sound, and pr
 - `TransitStop`, `TransitRoute`, `ArrivalPrediction`, `TravelTimeStat` (p50/p85 by route, stop, hour and weekday)
 - `TripPlan`, `CommuteProfile` (per student and address)
 - `MatchRequest`, `MatchResult`, `ScoreBreakdown`
+- `Property` (a normalized address that listings, leases and reviews all link to), `Review`, `ReviewAnswer`, `ReviewVerification`, `ReviewModerationResult`, `ReviewReport`, `LandlordResponse`, `BuildingReport` (cached aggregate + AI summary)
 - `AgentRun`, `AgentEvalResult`, `AuditEvent`
 
 **Ingestion jobs:**
@@ -125,13 +157,13 @@ The judges care most about whether this is **scalable, technically sound, and pr
 
 All jobs must be idempotent, retried with exponential backoff, and must report failures to an ops dashboard.
 
-**Agents:** Router, Housing Match, Lease Review, Lease Chat, Commute Planner. Each has:
+**Agents:** Router, Housing Match, Lease Review, Lease Chat, Commute Planner, Review Moderation, Building Report Summarizer. Each has:
 - typed tool functions (no free-form database access)
 - a structured JSON output schema that is validated before display
 - a timeout and a fallback message
 - logging to `AgentRun` (input hash, tools called, latency, tokens, output, user feedback 👍/👎)
 
-**Evals:** a runnable evaluation suite that uses `data/eval/*.json`, with a results page. It runs on every deploy to staging, and **a deploy fails if lease accuracy falls below 90% or any citation is hallucinated.**
+**Evals:** a runnable evaluation suite that uses `data/eval/*.json`, with a results page. It runs on every deploy to staging, and **a deploy fails if lease accuracy falls below 90%, any citation is hallucinated, review-moderation accuracy falls below 90%, or any review summary makes a claim not backed by review data.**
 
 **Security:**
 - Sign-in required. Use U-M SSO if the platform supports it in staging; otherwise email magic-link sign-in limited to `@umich.edu`.
@@ -147,7 +179,7 @@ All jobs must be idempotent, retried with exponential backoff, and must report f
 ---
 
 ## UI (simple and polished, mobile-friendly)
-1. **Home:** three cards (Find Housing, Check My Lease, Plan My Commute) and the chat bar.
+1. **Home:** four cards (Find Housing, Check My Lease, Plan My Commute, Building Reports) and the chat bar.
 2. **Find Housing:**
    - Filters on the left; a map plus ranked list on the right.
    - Each listing card shows: rent → True Monthly Cost, weekly commute hours, a lease risk badge (if analyzed), a SAMPLE or LIVE source badge, and a market-price flag.
@@ -161,7 +193,12 @@ All jobs must be idempotent, retried with exponential backoff, and must report f
    - Tight-transfer warnings.
    - Semester totals.
    - "Export to calendar" button.
-5. **Admin:** rule library editor, data source health, eval results, agent run logs.
+5. **Building Reports:**
+   - Search by address, or open from a listing card.
+   - Report card: overall "would rent again" %, category bars, AI takeaways with review counts, verification badges, "based on N reviews".
+   - Under the 3-review threshold, a privacy-explainer empty state.
+   - "Leave a review" flow: verify → structured questions → optional comment → moderation result.
+6. **Admin:** rule library editor, data source health, eval results, agent run logs, review moderation queue.
 
 ---
 
@@ -174,10 +211,11 @@ All jobs must be idempotent, retried with exponential backoff, and must report f
 - **Phase 2, Commute Planner** (the most self-contained, and it unblocks Feature A): building geocoding, routing provider, schedule parsing (.ics and JSON), leave-by and go-home logic, then the real-time poller and fallback tiers.
 - **Phase 3, Lease Agent:** upload, redaction, clause splitting, classification against the rule library, findings UI, Lease Chat, eval suite.
 - **Phase 4, Housing Match:** listing ingestion (RentCast, user import, sample), HUD benchmark, True Monthly Cost, scoring with commute integration, NL search, compare view.
+- **Phase 4.5, Building Reports:** `Property` normalization, verified reviews, structured form, moderation agent, 3-review threshold, summary card, Match integration, sample reviews for judge_demo.
 - **Phase 5, Unified Assistant:** router agent and multi-agent flows.
 - **Phase 6, Hardening and staging:** rate limits, degraded mode, observability dashboard, RUNBOOK, demo account, deploy to staging, smoke test from a phone.
 
-If time runs short, cut in this order: live listing ingestion first (keep user import and sample), then the real-time reliability history (keep scheduled plus buffer), then the roommate features. **Never cut:** citations, PII redaction, provenance labels, or evals.
+If time runs short, cut in this order: live listing ingestion first (keep user import and sample), then the real-time reliability history (keep scheduled plus buffer), then the roommate features, then the Building Reports moderation queue and landlord replies (keep verification, the 3-review threshold and the AI screen). **Never cut:** citations, PII redaction, provenance labels, reviewer anonymity, or evals.
 
 ---
 

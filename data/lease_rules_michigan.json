@@ -131,6 +131,17 @@
       "verification_status": "verify_before_launch"
     },
     {
+      "rule_id": "US-CRFA-REVIEW-GAG",
+      "title": "Clause banning or penalizing honest reviews",
+      "type": "prohibited_clause",
+      "severity_if_matched": "red",
+      "summary": "The federal Consumer Review Fairness Act generally voids form-contract provisions that prohibit or restrict a consumer's honest reviews, impose penalties or fees for reviews, or take ownership of the review's content. Flag 'non-disparagement', 'no negative reviews', or review-fee clauses.",
+      "match_hints": ["non-disparagement", "disparage", "negative review", "online review", "social media posts about", "review fee"],
+      "citation": "15 U.S.C. § 45b (Consumer Review Fairness Act of 2016)",
+      "source_url": "https://www.ftc.gov/business-guidance/resources/consumer-review-fairness-act-what-businesses-need-know",
+      "verification_status": "verify_before_launch"
+    },
+    {
       "rule_id": "MI-TRA-REQUIRED-NOTICE",
       "title": "Truth in Renting Act notice statement",
       "type": "required_disclosure",

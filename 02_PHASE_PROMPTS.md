@@ -90,6 +90,49 @@ Acceptance: with the judge_demo schedule, the ranking changes visibly when I mov
 
 ---
 
+## Phase 4.5: Building Reports (verified renter reviews)
+
+```
+Phase 4.5: Building Reports (Feature D in the master prompt). Ask me up to 5 questions first, with defaults:
+- the minimum-review threshold (default 3)
+- the comment length limit (default 600)
+- whether self-reported (non-lease-verified) reviews are allowed (default: yes, with a badge)
+- the review age cutoff for summaries (default 4 years)
+- who can moderate (default: admin role only)
+
+Build:
+1. Property normalization: geocode and standardize every address (Census Geocoder), then link Listing, Lease and Review records to one Property. Unit numbers are stored on the lease only, never shown on a Property.
+2. Verification: a "lease-verified" badge when the reviewer has a Lease for that Property (from Phase 3); otherwise "self-reported" with an @umich.edu account and a confirmed lease term. One review per student, per property, per lease term.
+3. Structured review form (the questionnaire in the master prompt), plus one optional comment of up to 600 characters. Mobile-first and under 2 minutes to complete.
+4. Review Moderation agent (system prompt in 03_AGENT_SYSTEM_PROMPTS.md):
+   - runs on every comment before it's published
+   - returns publish / hold / reject, with reasons and suggested edits
+   - holds go to an Admin > Moderation queue
+   - the reviewer sees the reason and can edit and resubmit
+   - every decision is logged in AuditEvent
+5. Privacy threshold: a Property shows NOTHING until it has at least 3 published reviews. Below that, show the privacy explainer empty state ("1 of 3 reviews needed…"). Show only aggregates and year ranges, never reviewer identity.
+6. Building Report Summarizer agent (system prompt in 03_AGENT_SYSTEM_PROMPTS.md):
+   - writes 3–5 takeaways computed from stored answers
+   - each takeaway cites the review IDs and counts behind it
+   - a validator rejects any takeaway whose numbers don't match the data
+   - cache the result in BuildingReport and refresh it when a new review is published
+7. Abuse controls: per-user rate limits, a duplicate-text detector across accounts, a "Report this review" button, and one landlord reply per review (only after admin verifies the landlord).
+8. Integration:
+   - a "Renter experience" score component in Match, with a weight slider
+   - a Building Report badge on listing cards
+   - router intent "reviews"
+   - a post-lease-upload prompt: "Lived here before? Leave a 2-minute review"
+9. Load data/sample_reviews.json into judge_demo only (provenance = sample_seed, SAMPLE badge on every review and on the report).
+10. Run data/eval/review_moderation_cases.json. Wire it into the deploy gate: moderation accuracy must be at least 0.90, and there must be 0 published comments containing personal info or private names.
+
+Acceptance:
+- The SAMPLE property in judge_demo shows a full Building Report whose takeaways match the raw answers.
+- A real address with 1 review shows the privacy empty state.
+- Submitting a comment that names a staff member or includes a phone number gets held, with an explanation.
+```
+
+---
+
 ## Phase 5: Unified Assistant (Router)
 
 ```

@@ -202,6 +202,14 @@
       "clause_text": "If fire or casualty makes the premises untenantable, rent abates until repaired and either party may terminate on 10 days' written notice.",
       "expected_label": "standard",
       "expected_rule_ids": []
+    },
+    {
+      "case_id": "L28",
+      "clause_text": "Tenant agrees not to post negative reviews of Landlord or the property online. Each violation incurs a $500 fee.",
+      "expected_label": "likely_unenforceable",
+      "expected_rule_ids": [
+        "US-CRFA-REVIEW-GAG"
+      ]
     }
   ]
 }

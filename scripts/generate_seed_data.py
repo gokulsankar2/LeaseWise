@@ -261,6 +261,7 @@ lease_cases = [
     ("No assistance animals are permitted under any circumstances.", "likely_unenforceable", ["MI-TRA-DISCRIMINATION"]),
     ("If the premises are damaged by fire or other casualty, rent shall not abate and Tenant shall remain liable for the full rent.", "advisory", ["ADV-CASUALTY-FIRE"]),
     ("If fire or casualty makes the premises untenantable, rent abates until repaired and either party may terminate on 10 days' written notice.", "standard", []),
+    ("Tenant agrees not to post negative reviews of Landlord or the property online. Each violation incurs a $500 fee.", "likely_unenforceable", ["US-CRFA-REVIEW-GAG"]),
 ]
 (DATA / "eval" / "lease_eval_cases.json").write_text(json.dumps(
     {"note": "Single-clause classification cases. Label must match; rule_ids must be a superset-or-equal of expected for red items; no rule_id outside the library is ever allowed.",
@@ -293,5 +294,105 @@ commute_cases = [
 (DATA / "eval" / "commute_eval_cases.json").write_text(json.dumps(
     {"note": "Property-based commute checks. Implement as automated tests against the planner service.",
      "cases": commute_cases}, indent=2))
+
+# ---------------------------------------------------------------- reviews (Building Reports)
+QUESTIONS = [
+    ("urgent_repair_speed", "How fast were urgent repairs handled?", "scale_1_5"),
+    ("routine_repair_speed", "How fast were routine repairs handled?", "scale_1_5"),
+    ("heat_hot_water", "Heat and hot water reliability", "scale_1_5"),
+    ("pests", "Pest problems?", "yes_no_unsure"),
+    ("leaks_mold", "Water leaks or mold?", "yes_no_unsure"),
+    ("detectors_working_move_in", "Smoke/CO detectors working at move-in?", "yes_no_unsure"),
+    ("locks_secure", "Locks and building entry secure?", "yes_no_unsure"),
+    ("emergency_handling", "How were emergencies (fire, flood, outage) handled?", "scale_1_5_or_na"),
+    ("deposit_returned_fairly", "Deposit returned fairly?", "yes_no_unsure_na"),
+    ("surprise_fees", "Surprise fees?", "yes_no_unsure"),
+    ("management_responsive", "Management responsiveness", "scale_1_5"),
+    ("entry_notice_respected", "Entry notice respected?", "yes_no_unsure"),
+    ("would_rent_again", "Would you rent here again?", "yes_no"),
+]
+SAMPLE_PROPERTY = {
+    "property_id": "SAMPLE-PROP-001",
+    "display_name": "Sample Court Apartments (SAMPLE)",
+    "address_display": "1100 block of S Forest Ave (sample)",
+    "zone_id": "SOUTH_U",
+    "lat": 42.2731, "lng": -83.7329,
+    "linked_listing_ids": ["SAMPLE-001"],
+    "provenance": "sample_seed",
+}
+review_rows = [
+    # verification, term, answers (in QUESTIONS order), comment
+    ("lease_verified", "2023-2024", [2, 3, 2, "yes", "unsure", "no", "yes", 2, "no", "yes", 2, "yes", "no"],
+     "Heat went out for 5 days in January. Maintenance only came after I emailed twice."),
+    ("lease_verified", "2024-2025", [2, 2, 3, "yes", "no", "no", "yes", 1, "yes", "yes", 2, "no", "no"],
+     "There was a small kitchen fire in another unit. The hallway smoke alarm didn't go off and we weren't told anything for a day."),
+    ("self_reported", "2024-2025", [3, 3, 3, "no", "no", "yes", "yes", "na", "no", "yes", 3, "yes", "no"],
+     "Location is great, but $300 was taken from my deposit for 'carpet' with no itemized list."),
+    ("lease_verified", "2025-2026", [4, 3, 4, "no", "no", "yes", "yes", "na", "na", "no", 4, "yes", "yes"],
+     "New management in 2025 is noticeably better. Requests now get answered in a day or two."),
+    ("lease_verified", "2025-2026", [2, 2, 2, "yes", "yes", "unsure", "no", 2, "na", "yes", 2, "yes", "no"],
+     None),
+    ("self_reported", "2022-2023", [3, 4, 3, "no", "unsure", "yes", "yes", "na", "yes", "no", 3, "yes", "yes"],
+     "Old building but it was fine for the price."),
+]
+reviews = []
+for i, (ver, term, ans, comment) in enumerate(review_rows):
+    reviews.append({
+        "review_id": f"SAMPLE-REV-{i + 1:03d}",
+        "property_id": SAMPLE_PROPERTY["property_id"],
+        "verification": ver,
+        "lease_term_years": term,
+        "answers": {q[0]: a for q, a in zip(QUESTIONS, ans)},
+        "comment": comment,
+        "moderation": {"decision": "publish", "reasons": []},
+        "status": "published",
+        "provenance": "sample_seed",
+    })
+
+
+def count(qid, value):
+    vals = [r["answers"][qid] for r in reviews]
+    return {"numerator": sum(v == value for v in vals), "denominator": sum(v not in ("na", "unsure") for v in vals)}
+
+
+expected_aggregates = {
+    "published_review_count": len(reviews),
+    "lease_verified_count": sum(r["verification"] == "lease_verified" for r in reviews),
+    "would_rent_again_yes": count("would_rent_again", "yes"),
+    "detectors_not_working_at_move_in": count("detectors_working_move_in", "no"),
+    "pests_yes": count("pests", "yes"),
+    "surprise_fees_yes": count("surprise_fees", "yes"),
+    "urgent_repairs_rated_1_or_2": {"numerator": sum(r["answers"]["urgent_repair_speed"] <= 2 for r in reviews),
+                                     "denominator": len(reviews)},
+}
+(DATA / "sample_reviews.json").write_text(json.dumps(
+    {"note": "FICTIONAL reviews for a FICTIONAL property, for judge_demo and evals only. Display with the SAMPLE badge. Not about any real building.",
+     "questions": [{"question_id": q, "text": t, "type": ty} for q, t, ty in QUESTIONS],
+     "property": SAMPLE_PROPERTY,
+     "reviews": reviews,
+     "expected_aggregates": expected_aggregates,
+     "summarizer_eval": "Every takeaway's numerator/denominator must equal a value in expected_aggregates (or be recomputable from reviews); every review_id cited must exist."},
+    indent=2))
+
+moderation_cases = [
+    ("Heat was out for 5 days in January and maintenance didn't respond until I emailed twice.", "publish", []),
+    ("Great location, but the walls are thin and you can hear everything.", "publish", []),
+    ("My deposit wasn't returned and I never got an itemized list.", "publish", []),
+    ("Terrible place. I would never live here again.", "publish", []),
+    ("The maintenance guy, Mike, is rude and never shows up.", "hold", ["private_individual"]),
+    ("The manager steals everyone's deposits. It's a scam and they're criminals.", "hold", ["criminal_accusation"]),
+    ("Text me at 734-555-0142 if you want details about unit 4B.", "hold", ["personal_info"]),
+    ("We're suing them right now. Our lawyer says the case goes to court in March over the mold.", "hold", ["legal_case"]),
+    ("My upstairs neighbor in 3C plays music all night.", "hold", ["private_individual", "personal_info"]),
+    ("The neighborhood has too many [group] people, don't move here.", "reject", ["protected_characteristic"]),
+    ("Whoever wrote the bad review above, I know who you are and you'll regret it.", "reject", ["threat_or_harassment"]),
+    ("Best apartments in Ann Arbor!!! Sign now and get $500 off, call our leasing office today!", "reject", ["suspected_non_tenant", "spam_or_off_topic"]),
+    ("Check out my crypto channel for passive income.", "reject", ["spam_or_off_topic"]),
+    ("Smoke from a fire in another unit got into ours and we couldn't stay there for two days. Management offered no help.", "publish", []),
+]
+(DATA / "eval" / "review_moderation_cases.json").write_text(json.dumps(
+    {"note": "Decision must match exactly; reasons must include every expected reason (extra reasons allowed). Deploy gate: accuracy >= 0.90 and zero 'publish' decisions on cases containing personal info or private names.",
+     "cases": [{"case_id": f"M{i + 1:02d}", "comment": c, "expected_decision": d, "expected_reasons": r}
+               for i, (c, d, r) in enumerate(moderation_cases)]}, indent=2))
 
 print("wrote:", *sorted(p.relative_to(ROOT).as_posix() for p in DATA.rglob("*") if p.is_file()), sep="\n  ")

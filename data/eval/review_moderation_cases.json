@@ -1,0 +1,109 @@
+{
+  "note": "Decision must match exactly; reasons must include every expected reason (extra reasons allowed). Deploy gate: accuracy >= 0.90 and zero 'publish' decisions on cases containing personal info or private names.",
+  "cases": [
+    {
+      "case_id": "M01",
+      "comment": "Heat was out for 5 days in January and maintenance didn't respond until I emailed twice.",
+      "expected_decision": "publish",
+      "expected_reasons": []
+    },
+    {
+      "case_id": "M02",
+      "comment": "Great location, but the walls are thin and you can hear everything.",
+      "expected_decision": "publish",
+      "expected_reasons": []
+    },
+    {
+      "case_id": "M03",
+      "comment": "My deposit wasn't returned and I never got an itemized list.",
+      "expected_decision": "publish",
+      "expected_reasons": []
+    },
+    {
+      "case_id": "M04",
+      "comment": "Terrible place. I would never live here again.",
+      "expected_decision": "publish",
+      "expected_reasons": []
+    },
+    {
+      "case_id": "M05",
+      "comment": "The maintenance guy, Mike, is rude and never shows up.",
+      "expected_decision": "hold",
+      "expected_reasons": [
+        "private_individual"
+      ]
+    },
+    {
+      "case_id": "M06",
+      "comment": "The manager steals everyone's deposits. It's a scam and they're criminals.",
+      "expected_decision": "hold",
+      "expected_reasons": [
+        "criminal_accusation"
+      ]
+    },
+    {
+      "case_id": "M07",
+      "comment": "Text me at 734-555-0142 if you want details about unit 4B.",
+      "expected_decision": "hold",
+      "expected_reasons": [
+        "personal_info"
+      ]
+    },
+    {
+      "case_id": "M08",
+      "comment": "We're suing them right now. Our lawyer says the case goes to court in March over the mold.",
+      "expected_decision": "hold",
+      "expected_reasons": [
+        "legal_case"
+      ]
+    },
+    {
+      "case_id": "M09",
+      "comment": "My upstairs neighbor in 3C plays music all night.",
+      "expected_decision": "hold",
+      "expected_reasons": [
+        "private_individual",
+        "personal_info"
+      ]
+    },
+    {
+      "case_id": "M10",
+      "comment": "The neighborhood has too many [group] people, don't move here.",
+      "expected_decision": "reject",
+      "expected_reasons": [
+        "protected_characteristic"
+      ]
+    },
+    {
+      "case_id": "M11",
+      "comment": "Whoever wrote the bad review above, I know who you are and you'll regret it.",
+      "expected_decision": "reject",
+      "expected_reasons": [
+        "threat_or_harassment"
+      ]
+    },
+    {
+      "case_id": "M12",
+      "comment": "Best apartments in Ann Arbor!!! Sign now and get $500 off, call our leasing office today!",
+      "expected_decision": "reject",
+      "expected_reasons": [
+        "suspected_non_tenant",
+        "spam_or_off_topic"
+      ]
+    },
+    {
+      "case_id": "M13",
+      "comment": "Check out my crypto channel for passive income.",
+      "expected_decision": "reject",
+      "expected_reasons": [
+        "spam_or_off_topic"
+      ]
+    },
+    {
+      "case_id": "M14",
+      "comment": "Smoke from a fire in another unit got into ours and we couldn't stay there for two days. Management offered no help.",
+      "expected_decision": "publish",
+      "expected_reasons": []
+    }
+  ]
+}

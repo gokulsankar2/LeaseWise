@@ -29,13 +29,15 @@ Find an apartment that fits your budget **and** your class schedule, have AI che
 | `01_MASTER_PROMPT.md` | The full product and architecture spec, plus instructions for C3 Code to interview you |
 | `02_PHASE_PROMPTS.md` | Follow-up prompts for each phase, with acceptance criteria |
 | `03_AGENT_SYSTEM_PROMPTS.md` | System prompts for the Router, Match, Lease, Lease Chat and Commute agents |
-| `data/lease_rules_michigan.json` | 30 rules: Michigan Truth in Renting Act, Security Deposit Act, habitability, Ann Arbor ordinance §8:530, and advisory rules. Each has a citation and source URL. |
+| `PITCH.md` | 5-minute run of show, word-for-word script, demo checklist, backup plan, Q&A prep |
+| `data/demo_personas.json` | You (real lease, schedule, and Saga compare) plus 3 fictional demo students |
+| `data/lease_rules_michigan.json` | 31 rules (now including fire/casualty): Michigan Truth in Renting Act, Security Deposit Act, habitability, Ann Arbor ordinance §8:530, and advisory rules. Each has a citation and source URL. |
 | `data/sample_lease_redflags.md` | **Fictional** lease with planted red flags and an answer key (for evals and as a backup demo) |
 | `data/listings_sample.json` | 24 **synthetic** listings across 11 real Ann Arbor neighborhoods, including 2 planted price anomalies |
 | `data/um_buildings.json` | 20 U-M buildings with **approximate** coordinates (the app re-geocodes them) |
 | `data/sample_schedule.json` / `.ics` | Sample Central and North schedule: a tight Central→North transfer, a long gap that's worth going home for, and a Friday lab |
 | `data/zone_travel_fallback.json` | Offline commute estimates for degraded or demo mode |
-| `data/eval/*.json` | 25 lease-clause test cases and 8 commute property tests |
+| `data/eval/*.json` | 27 lease-clause test cases and 8 commute property tests |
 | `scripts/generate_seed_data.py` | Regenerates all of the synthetic data |
 
 ## Real data sources

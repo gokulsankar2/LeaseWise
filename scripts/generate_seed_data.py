@@ -259,6 +259,8 @@ lease_cases = [
     ("Tenant shall not paint the walls without permission.", "standard", []),
     ("Smoking is prohibited inside the unit.", "standard", []),
     ("No assistance animals are permitted under any circumstances.", "likely_unenforceable", ["MI-TRA-DISCRIMINATION"]),
+    ("If the premises are damaged by fire or other casualty, rent shall not abate and Tenant shall remain liable for the full rent.", "advisory", ["ADV-CASUALTY-FIRE"]),
+    ("If fire or casualty makes the premises untenantable, rent abates until repaired and either party may terminate on 10 days' written notice.", "standard", []),
 ]
 (DATA / "eval" / "lease_eval_cases.json").write_text(json.dumps(
     {"note": "Single-clause classification cases. Label must match; rule_ids must be a superset-or-equal of expected for red items; no rule_id outside the library is ever allowed.",

@@ -1,0 +1,60 @@
+{
+  "note": "Demo personas for the pitch and for testers. Personas 1-3 are FICTIONAL (SAMPLE) students with block-level addresses only. Persona 'presenter' is the real presenter. Enter the real schedule (.ics) and real address in the app, never in this repo. Coordinates are approximate; the app must geocode them.",
+  "personas": [
+    {
+      "persona_id": "presenter",
+      "label": "Presenter (real)",
+      "provenance": "user_upload",
+      "schedule": "UPLOAD_IN_APP (Wolverine Access / Google Calendar .ics export)",
+      "addresses": [
+        {"label": "My apartment (real)", "address": "ENTER_IN_APP", "provenance": "user_upload"},
+        {"label": "Saga Ann Arbor (considered)", "address": "411 E Washington St, Ann Arbor, MI 48104", "approx_lat": 42.2806, "approx_lng": -83.7433, "provenance": "user_upload", "note": "Real building the presenter considered. Use for the Compare demo; geocode to confirm coordinates."}
+      ],
+      "demo_use": "Main live demo: real lease + real schedule + compare vs. Saga."
+    },
+    {
+      "persona_id": "sample_priya",
+      "label": "Priya (SAMPLE): CoE sophomore, North Campus-heavy",
+      "provenance": "sample_seed",
+      "home": {"label": "1900 block of Plymouth Rd (sample)", "zone_id": "NORTHWOOD", "approx_lat": 42.2990, "approx_lng": -83.7190},
+      "alt_home": {"label": "900 block of S Forest Ave (sample)", "zone_id": "SOUTH_U", "approx_lat": 42.2735, "approx_lng": -83.7330},
+      "term": {"start": "2027-01-06", "end": "2027-04-20"},
+      "meetings": [
+        {"course": "ENGR 100", "component": "LEC", "days": ["MO", "WE"], "start": "09:00", "end": "10:30", "building_code": "GGBL", "room": "1571"},
+        {"course": "EECS 280", "component": "LEC", "days": ["TU", "TH"], "start": "10:30", "end": "12:00", "building_code": "DOW", "room": "1013"},
+        {"course": "MATH 215", "component": "LEC", "days": ["MO", "WE", "FR"], "start": "12:00", "end": "12:50", "building_code": "EH", "room": "1324"},
+        {"course": "PHYSICS 240", "component": "LAB", "days": ["TH"], "start": "15:00", "end": "17:00", "building_code": "DUDE", "room": "Lab B"}
+      ],
+      "demo_use": "Shows the Central<->North problem: a North-heavy student living near South U pays in commute hours."
+    },
+    {
+      "persona_id": "sample_marcus",
+      "label": "Marcus (SAMPLE): LSA junior, Central Campus only",
+      "provenance": "sample_seed",
+      "home": {"label": "700 block of Packard St (sample)", "zone_id": "PACKARD", "approx_lat": 42.2700, "approx_lng": -83.7385},
+      "alt_home": {"label": "Kerrytown area (sample)", "zone_id": "KERRYTOWN", "approx_lat": 42.2838, "approx_lng": -83.7468},
+      "term": {"start": "2027-01-06", "end": "2027-04-20"},
+      "meetings": [
+        {"course": "PSYCH 250", "component": "LEC", "days": ["MO", "WE"], "start": "10:00", "end": "11:30", "building_code": "AH", "room": "AUD C"},
+        {"course": "SOC 100", "component": "LEC", "days": ["TU", "TH"], "start": "13:00", "end": "14:30", "building_code": "MH", "room": "1400"},
+        {"course": "CHEM 210", "component": "LEC", "days": ["MO", "WE", "FR"], "start": "15:00", "end": "15:50", "building_code": "CHEM", "room": "1800"},
+        {"course": "SPANISH 231", "component": "REC", "days": ["TU", "TH"], "start": "09:00", "end": "10:00", "building_code": "MLB", "room": "B137"}
+      ],
+      "demo_use": "Walk-only student: shows go-home-in-the-gap decisions (MW 11:30 -> 15:00)."
+    },
+    {
+      "persona_id": "sample_sam",
+      "label": "Sam (SAMPLE): Ross BBA, budget-first, lives far south",
+      "provenance": "sample_seed",
+      "home": {"label": "Briarwood area (sample)", "zone_id": "BRIARWOOD", "approx_lat": 42.2420, "approx_lng": -83.7410},
+      "alt_home": {"label": "Oxford / Geddes area (sample)", "zone_id": "OXFORD", "approx_lat": 42.2762, "approx_lng": -83.7280},
+      "term": {"start": "2027-01-06", "end": "2027-04-20"},
+      "meetings": [
+        {"course": "BA 200", "component": "LEC", "days": ["MO", "WE"], "start": "08:30", "end": "10:00", "building_code": "ROSS", "room": "R1240"},
+        {"course": "ACC 300", "component": "LEC", "days": ["TU", "TH"], "start": "11:30", "end": "13:00", "building_code": "ROSS", "room": "R2230"},
+        {"course": "ECON 401", "component": "LEC", "days": ["MO", "WE"], "start": "14:30", "end": "16:00", "building_code": "AH", "room": "AUD B"}
+      ],
+      "demo_use": "Cheaper-but-far tradeoff: lower rent vs. hours on the bus, and a 4.5-hour MW gap where going home still works but costs about 80 minutes round trip on the bus."
+    }
+  ]
+}

@@ -339,6 +339,17 @@
       "citation": "advisory, not a legal violation",
       "source_url": null,
       "verification_status": "n/a"
+    },
+    {
+      "rule_id": "ADV-CASUALTY-FIRE",
+      "title": "Fire / casualty: what happens if the unit becomes unlivable",
+      "type": "advisory",
+      "severity_if_matched": "yellow",
+      "summary": "Check what the lease says if fire, smoke, flood or other damage makes the unit unlivable: does rent stop or reduce, can the tenant end the lease, how quickly must the landlord repair, and is temporary housing provided? Flag clauses that keep full rent due while the unit is unlivable, and flag a lease that says nothing about it (then suggest renter's insurance and asking the landlord in writing). If the clause also waives the landlord's repair duty, see MI-TRA-HABITABILITY-WAIVER (red).",
+      "match_hints": ["fire", "casualty", "destroyed", "untenantable", "uninhabitable", "rent shall not abate", "abatement", "renter's insurance"],
+      "citation": "advisory, not a legal violation (related duty: MCL 554.139)",
+      "source_url": null,
+      "verification_status": "n/a"
     }
   ],
   "escalation": {

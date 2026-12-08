@@ -99,11 +99,27 @@ function runLeaseEvalCases() {
 
   var redPrecision = tp + fp > 0 ? tp / (tp + fp) : null;
   var redRecall = tp + fn > 0 ? tp / (tp + fn) : null;
+  var accuracy = EVAL_CASES.length > 0 ? passedCases / EVAL_CASES.length : 0;
+
+  try {
+    LeaseEvalRun.make({
+      runAt: DateTime.now(),
+      accuracy: accuracy,
+      totalCases: EVAL_CASES.length,
+      passedCases: passedCases,
+      hallucinatedCitationCount: hallucinatedCount,
+      redPrecision: redPrecision,
+      redRecall: redRecall,
+      passedGate: accuracy >= 0.9 && hallucinatedCount === 0,
+    }).create();
+  } catch (e) {
+    Logger.for('LeaseEvalRunner').warn('Failed to persist LeaseEvalRun history row: {}', e.message);
+  }
 
   return LeaseEvalRunner.Summary.make({
     totalCases: EVAL_CASES.length,
     passedCases: passedCases,
-    accuracy: EVAL_CASES.length > 0 ? passedCases / EVAL_CASES.length : 0,
+    accuracy: accuracy,
     hallucinatedCitationCount: hallucinatedCount,
     redPrecision: redPrecision,
     redRecall: redRecall,

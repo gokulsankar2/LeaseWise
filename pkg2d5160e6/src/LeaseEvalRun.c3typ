@@ -1,0 +1,32 @@
+/**
+ * LeaseEvalRun — a persisted historical record of one
+ * {@link LeaseEvalRunner#runLeaseEvalCases} run, so the Admin page can show
+ * an accuracy trend over time instead of only the most recent result.
+ * Written automatically at the end of every eval run; never written any
+ * other way.
+ */
+entity type LeaseEvalRun {
+  /** When this eval run completed. */
+  runAt: !datetime
+
+  /** Fraction of cases that passed (0.0-1.0). */
+  accuracy: !float
+
+  /** Number of cases run. */
+  totalCases: !int
+
+  /** Number of cases that passed. */
+  passedCases: !int
+
+  /** Citations the classifier invented that aren't real {@link LeaseRule} ids. Must be 0 to pass the deploy gate. */
+  hallucinatedCitationCount: !int
+
+  /** Precision on likely_unenforceable (red) cases only. */
+  redPrecision: float
+
+  /** Recall on likely_unenforceable (red) cases only. */
+  redRecall: float
+
+  /** Whether this run met the deploy gate (accuracy >= 0.9 and 0 hallucinated citations). */
+  passedGate: !boolean
+}

@@ -413,3 +413,25 @@ page makes no `c3Call` at all and so can't hit the recurring Playwright-session
   not done pending that answer.
 - Global circuit breakers per external source (per-student quotas exist via
   `UsageGuard`; no cross-student/global breaker yet).
+
+### Ops dashboard additions (latency percentiles, eval history, active users)
+- `LwAgentRun.usageSummary` now also returns `latencyP50Ms`/`latencyP95Ms`
+  (nearest-rank percentile over the window's `latencyMs` values — plain JS
+  array sort, not a C3 collection, so `.sort()` is safe there) and
+  `activeStudentCount` (distinct `student.id` seen). Admin → Token Usage
+  cards show 6 stat tiles now instead of 3.
+- New `LeaseEvalRun` entity: one persisted row per `LeaseEvalRunner.runLeaseEvalCases()`
+  call (written automatically at the end of that method, inside a try/catch
+  so a persistence failure never breaks the eval response itself). Admin →
+  Eval Results now has an "Accuracy trend" table below the live run card,
+  fetched directly (`c3Call('LeaseEvalRun','fetch',...)` — no custom method
+  needed, same "thin row, standard CRUD" pattern as `LwSavedListing`),
+  refetched after every new run.
+- Verified via `runJsOnLiveApp`: `usageSummary(null)` on real data returned
+  `latencyP50Ms: 93000, latencyP95Ms: 354000` (the lease_review pipeline's
+  many classification calls, consistent with reality) and
+  `activeStudentCount: 1`. Ran the real 25-case eval once end-to-end:
+  96% accuracy (24/25, within the previously-documented run-to-run LLM-judge
+  variance), 0 hallucinated citations, and confirmed exactly one new
+  `LeaseEvalRun` row was created.
+- `npm run build` clean, no `Pkg.Issue` entries.

@@ -1,9 +1,9 @@
 /**
- * LwAgentRun.UsageSummary — aggregate token/run counts across every logged
- * {@link LwAgentRun}, for the Admin page's usage dashboard. `byAgentTypeJson`
- * is a JSON array of `{agentType, runCount, tokenCount}`, one entry per
- * distinct {@link LwAgentRun#agentType} seen (router, match, lease_chat,
- * lease_review, commute).
+ * LwAgentRun.UsageSummary — aggregate token/run/latency counts across every
+ * logged {@link LwAgentRun}, for the Admin page's usage dashboard.
+ * `byAgentTypeJson` is a JSON array of `{agentType, runCount, tokenCount}`,
+ * one entry per distinct {@link LwAgentRun#agentType} seen (router, match,
+ * lease_chat, lease_review, commute).
  */
 type LwAgentRun.UsageSummary {
   /** Hours the summary covers (null = all time). */
@@ -17,6 +17,15 @@ type LwAgentRun.UsageSummary {
 
   /** Rows whose quota check failed before any LLM call (0 cost, but worth seeing if a student is hitting limits). */
   quotaRejections: int
+
+  /** Median {@link LwAgentRun#latencyMs} across the window's rows (null if there are none). */
+  latencyP50Ms: int
+
+  /** 95th-percentile {@link LwAgentRun#latencyMs} across the window's rows (null if there are none). */
+  latencyP95Ms: int
+
+  /** Count of distinct {@link LwAgentRun#student} ids seen in the window (a rough "active users" figure; today's hardcoded single demo account will always show 1). */
+  activeStudentCount: int
 
   /** JSON array of `{agentType, runCount, tokenCount}`. */
   byAgentTypeJson: !string

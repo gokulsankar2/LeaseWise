@@ -10,7 +10,7 @@ function usageSummary(windowHours) {
     filter = Filter.ge('startedAt', cutoff);
   }
 
-  var fetchSpec = { limit: MAX_ROWS_SCANNED, include: 'agentType, tokenCount, errorMessage' };
+  var fetchSpec = { limit: MAX_ROWS_SCANNED, include: 'agentType, tokenCount, errorMessage, latencyMs, student' };
   if (filter) {
     fetchSpec.filter = filter;
   }
@@ -19,6 +19,8 @@ function usageSummary(windowHours) {
   var totalTokens = 0;
   var quotaRejections = 0;
   var byType = {};
+  var latencies = [];
+  var studentIds = {};
   rows.each(function (row) {
     var type = row.agentType || 'unknown';
     if (!byType[type]) {
@@ -30,16 +32,36 @@ function usageSummary(windowHours) {
     if (row.errorMessage === 'quota_exceeded') {
       quotaRejections += 1;
     }
+    if (typeof row.latencyMs === 'number') {
+      latencies.push(row.latencyMs);
+    }
+    if (row.student) {
+      studentIds[row.student.id] = true;
+    }
   });
 
   var byAgentType = Object.keys(byType).map(function (k) { return byType[k]; });
   byAgentType.sort(function (a, b) { return b.tokenCount - a.tokenCount; });
+
+  latencies.sort(function (a, b) { return a - b; });
 
   return LwAgentRun.UsageSummary.make({
     windowHours: windowHours != null ? windowHours : null,
     totalRuns: rows.length,
     totalTokens: totalTokens,
     quotaRejections: quotaRejections,
+    latencyP50Ms: percentile(latencies, 0.5),
+    latencyP95Ms: percentile(latencies, 0.95),
+    activeStudentCount: Object.keys(studentIds).length,
     byAgentTypeJson: JSON.stringify(byAgentType),
   });
+}
+
+// Nearest-rank percentile over an already-sorted array. Returns null for an
+// empty array rather than NaN/0, so the UI can show "n/a" instead of a
+// misleading zero.
+function percentile(sortedValues, p) {
+  if (sortedValues.length === 0) return null;
+  var idx = Math.min(sortedValues.length - 1, Math.ceil(p * sortedValues.length) - 1);
+  return sortedValues[Math.max(0, idx)];
 }

@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { Database, Shield, Activity, BookOpen, CheckCircle, AlertTriangle, XCircle, MapPin, Key, Loader2, Brain, CircleAlert, FileWarning, Gauge, ArrowRight, RotateCcw } from 'lucide-react';
 import { c3Call } from '@/c3Action';
 import { useErrorBoundary } from '@/components/ErrorBoundary/ErrorBoundaryContext';
-import type { LeaseRule, FetchResult, AgentUsageSummary, AgentUsageByType } from '@/Interfaces';
+import type { LeaseRule, FetchResult, AgentUsageSummary, AgentUsageByType, LeaseEvalRun as LeaseEvalRunRecord } from '@/Interfaces';
 
 interface DataSourceStatus {
   name: string;
@@ -120,6 +120,8 @@ export function AdminPage() {
 
   const [leaseEvalRunning, setLeaseEvalRunning] = useState(false);
   const [leaseEvalSummary, setLeaseEvalSummary] = useState<LeaseEvalSummary | null>(null);
+  const [evalHistory, setEvalHistory] = useState<LeaseEvalRunRecord[]>([]);
+  const [evalHistoryLoading, setEvalHistoryLoading] = useState(true);
 
   const [resetRunning, setResetRunning] = useState(false);
   const [resetResult, setResetResult] = useState<DemoResetResult | null>(null);
@@ -141,6 +143,22 @@ export function AdminPage() {
       reportError(err as Error);
     } finally {
       setUsageLoading(false);
+    }
+  }, [reportError]);
+
+  const refreshEvalHistory = useCallback(async () => {
+    setEvalHistoryLoading(true);
+    try {
+      const result: FetchResult<LeaseEvalRunRecord> = await c3Call('LeaseEvalRun', 'fetch', null, [{
+        limit: 10,
+        order: 'descending(runAt)',
+        include: 'id, runAt, accuracy, totalCases, passedCases, hallucinatedCitationCount, redPrecision, redRecall, passedGate',
+      }]);
+      setEvalHistory(result.objs || []);
+    } catch (err) {
+      reportError(err as Error);
+    } finally {
+      setEvalHistoryLoading(false);
     }
   }, [reportError]);
 
@@ -186,8 +204,9 @@ export function AdminPage() {
     refreshRoutesStatus();
     refreshBedrockStatus();
     refreshUsage();
+    refreshEvalHistory();
     return () => { cancelled = true; };
-  }, [reportError, refreshRoutesStatus, refreshBedrockStatus, refreshUsage]);
+  }, [reportError, refreshRoutesStatus, refreshBedrockStatus, refreshUsage, refreshEvalHistory]);
 
   const handleSaveKey = async () => {
     if (!apiKeyInput.trim()) {
@@ -275,6 +294,7 @@ export function AdminPage() {
     try {
       const result: LeaseEvalSummary = await c3Call('LeaseEvalRunner', 'runLeaseEvalCases', null, []);
       setLeaseEvalSummary(result);
+      await refreshEvalHistory();
     } catch (err) {
       reportError(err as Error);
     } finally {
@@ -738,6 +758,46 @@ export function AdminPage() {
                 </div>
               )}
             </div>
+
+            {/* Accuracy trend over time */}
+            <div className="mt-4 rounded-sm border border-border bg-card p-4">
+              <h3 className="text-sm font-semibold text-foreground mb-2">Accuracy trend</h3>
+              <p className="text-xs text-muted-foreground mb-3">
+                Every run of the eval gate above is persisted to <code>LeaseEvalRun</code>, most recent first.
+              </p>
+              {evalHistoryLoading && evalHistory.length === 0 ? (
+                <p className="text-sm text-muted-foreground">Loading…</p>
+              ) : evalHistory.length === 0 ? (
+                <p className="text-sm text-muted-foreground">No eval runs yet — click "Run 25 eval cases" above.</p>
+              ) : (
+                <table className="w-full text-xs">
+                  <thead>
+                    <tr className="text-left text-muted-foreground border-b border-border">
+                      <th className="py-1 pr-2 font-medium">Run at</th>
+                      <th className="py-1 pr-2 font-medium text-right">Accuracy</th>
+                      <th className="py-1 pr-2 font-medium text-right">Hallucinated</th>
+                      <th className="py-1 pr-2 font-medium text-right">Red recall</th>
+                      <th className="py-1 pr-2 font-medium text-right">Gate</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {evalHistory.map((run) => (
+                      <tr key={run.id} className="border-b border-border/50 last:border-0">
+                        <td className="py-1 pr-2 text-muted-foreground">{new Date(run.runAt).toLocaleString()}</td>
+                        <td className="py-1 pr-2 text-right text-foreground">{(run.accuracy * 100).toFixed(0)}%</td>
+                        <td className="py-1 pr-2 text-right text-foreground">{run.hallucinatedCitationCount}</td>
+                        <td className="py-1 pr-2 text-right text-foreground">{run.redRecall != null ? `${(run.redRecall * 100).toFixed(0)}%` : 'n/a'}</td>
+                        <td className="py-1 pr-2 text-right">
+                          {run.passedGate
+                            ? <CheckCircle className="size-3.5 text-[var(--c3-style-basic-fg-success)] inline" />
+                            : <XCircle className="size-3.5 text-[var(--c3-style-basic-fg-danger)] inline" />}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </div>
           </div>
         )}
 
@@ -796,6 +856,9 @@ function UsageSummaryCard({ title, summary }: { title: string; summary: AgentUsa
               value={`${summary.quotaRejections}`}
               good={summary.quotaRejections === 0}
             />
+            <StatTile label="Latency p50" value={summary.latencyP50Ms != null ? `${summary.latencyP50Ms}ms` : 'n/a'} good />
+            <StatTile label="Latency p95" value={summary.latencyP95Ms != null ? `${summary.latencyP95Ms}ms` : 'n/a'} good />
+            <StatTile label="Active students" value={`${summary.activeStudentCount}`} good />
           </div>
           {byAgentType.length === 0 ? (
             <p className="text-xs text-muted-foreground">No agent activity in this window.</p>

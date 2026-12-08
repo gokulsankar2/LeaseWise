@@ -54,6 +54,7 @@
     "allow:LeaseDocumentProcessor:write:",
     "allow:LeaseChat:read:",
     "allow:LeaseEvalRunner:read:",
+    "allow:LeaseEvalRun:read:",
     "allow:HousingMatchEngine:read:",
     "allow:HousingMatchEngine:write:",
     "allow:RouterAgent:write:",

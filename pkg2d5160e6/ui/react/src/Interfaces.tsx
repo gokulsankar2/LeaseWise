@@ -282,7 +282,22 @@ export interface AgentUsageSummary {
   totalRuns: number;
   totalTokens: number;
   quotaRejections: number;
+  latencyP50Ms: number | null;
+  latencyP95Ms: number | null;
+  activeStudentCount: number;
   byAgentTypeJson: string;
+}
+
+export interface LeaseEvalRun {
+  id: string;
+  runAt: string;
+  accuracy: number;
+  totalCases: number;
+  passedCases: number;
+  hallucinatedCitationCount: number;
+  redPrecision: number | null;
+  redRecall: number | null;
+  passedGate: boolean;
 }
 
 /** Return shape of RouterAgent.ask */

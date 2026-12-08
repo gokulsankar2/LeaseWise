@@ -101,4 +101,7 @@ entity type LwListing {
 
   /** Snapshots of price/availability history. */
   snapshots: [LwListingSnapshot](listing)
+
+  /** Students who have bookmarked this listing. */
+  savedBy: [LwSavedListing](listing)
 }

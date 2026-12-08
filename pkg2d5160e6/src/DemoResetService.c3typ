@@ -1,0 +1,24 @@
+/**
+ * DemoResetService — Phase 6 "Reset demo" admin action.
+ *
+ * Returns the `seed_student_judge_demo` account to a known-good demo state
+ * without needing to re-run any LLM pipeline (cheap, instant, free):
+ * deletes housing-match history, commute-profile cache, and any lease the
+ * judge uploaded during their own session — while deliberately preserving
+ * the one pre-analyzed canonical demo lease (any {@link LeaseDocument}
+ * whose {@link LeaseDocument#originalFilename} starts with `ParkPlaza_34`,
+ * which took real LLM calls to produce and is not re-creatable for free).
+ * Finally re-runs the package's seed upsert so the student profile,
+ * schedule, and the 3 saved sample listings are restored to their shipped
+ * values even if a judge edited them.
+ */
+type DemoResetService {
+  /** The demo account this resets. Hardcoded on purpose — this action only ever targets the one shared demo account, never a real student. */
+  JUDGE_DEMO_STUDENT_ID: const string = "seed_student_judge_demo"
+
+  /** Filename prefix identifying the one canonical demo lease to keep (never delete, can't be cheaply regenerated). */
+  CANONICAL_LEASE_FILENAME_PREFIX: const string = "ParkPlaza_34"
+
+  @action(group+='write')
+  resetJudgeDemo: function(): DemoResetService.ResetResult js
+}

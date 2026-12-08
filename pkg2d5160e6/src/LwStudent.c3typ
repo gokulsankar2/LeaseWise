@@ -59,4 +59,7 @@ entity type LwStudent {
 
   /** ISO-8601 datetime of last profile update. */
   updatedAt: datetime
+
+  /** Listings this student has bookmarked. */
+  savedListings: [LwSavedListing](student)
 }

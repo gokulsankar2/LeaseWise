@@ -1,12 +1,12 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import {
   MapPin, TrendingUp, AlertTriangle, Filter, Info, Sparkles, Loader2, X,
-  ChevronDown, ChevronUp, Scale, Trophy, ExternalLink,
+  ChevronDown, ChevronUp, Scale, Trophy, ExternalLink, Heart,
 } from 'lucide-react';
 import { c3Call } from '@/c3Action';
 import type {
   LwListing, LwMatchResult, FetchResult, ParsedHousingQuery, HousingMatchFilters,
-  HousingMatchWeights, HousingMatchScoreBreakdown,
+  HousingMatchWeights, HousingMatchScoreBreakdown, LwSavedListing,
 } from '@/Interfaces';
 import { useErrorBoundary } from '@/components/ErrorBoundary/ErrorBoundaryContext';
 
@@ -38,6 +38,52 @@ export function FindHousingPage() {
 
   // Compare state
   const [compareIds, setCompareIds] = useState<string[]>([]);
+
+  // Saved listings state: map of listingId -> LwSavedListing.id (for un-saving)
+  const [savedListings, setSavedListings] = useState<Record<string, string>>({});
+  const [showSavedOnly, setShowSavedOnly] = useState(false);
+
+  const refreshSaved = useCallback(async () => {
+    try {
+      const result: FetchResult<LwSavedListing> = await c3Call('LwSavedListing', 'fetch', null, [{
+        filter: `student == "${DEMO_STUDENT_ID}"`,
+        limit: 200,
+        include: 'id, listing.id',
+      }]);
+      const map: Record<string, string> = {};
+      (result.objs || []).forEach((s) => { map[s.listing.id] = s.id; });
+      setSavedListings(map);
+    } catch (err) {
+      reportError(err as Error);
+    }
+  }, [reportError]);
+
+  useEffect(() => {
+    refreshSaved();
+  }, [refreshSaved]);
+
+  const toggleSaved = async (listingId: string) => {
+    const existingId = savedListings[listingId];
+    try {
+      if (existingId) {
+        await c3Call('LwSavedListing', 'remove', { id: existingId });
+        setSavedListings((prev) => {
+          const next = { ...prev };
+          delete next[listingId];
+          return next;
+        });
+      } else {
+        const created: LwSavedListing = await c3Call('LwSavedListing', 'create', {
+          student: { id: DEMO_STUDENT_ID },
+          listing: { id: listingId },
+          savedAt: new Date().toISOString(),
+        });
+        setSavedListings((prev) => ({ ...prev, [listingId]: created.id }));
+      }
+    } catch (err) {
+      reportError(err as Error);
+    }
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -137,8 +183,13 @@ export function FindHousingPage() {
   const browseFiltered = listings.filter((l) => {
     if (maxBedrooms > 0 && (l.bedrooms ?? 0) > maxBedrooms) return false;
     if (maxBudget > 0 && (l.rentPerPersonMonthly ?? 0) > maxBudget) return false;
+    if (showSavedOnly && !savedListings[l.id]) return false;
     return true;
   });
+
+  const matchResultsFiltered = showSavedOnly
+    ? matchResults.filter((r) => savedListings[r.listing.id])
+    : matchResults;
 
   const compareListings = useMemo(() => {
     const pool = hasSearched ? matchResults.map((r) => r.listing) : listings;
@@ -189,6 +240,19 @@ export function FindHousingPage() {
               <X className="size-4" />
             </button>
           )}
+          <button
+            type="button"
+            onClick={() => setShowSavedOnly((v) => !v)}
+            className={`px-3 py-2 rounded-xs border text-sm font-medium inline-flex items-center gap-1.5 transition-colors shrink-0 ${
+              showSavedOnly
+                ? 'bg-primary text-primary-foreground border-primary'
+                : 'border-border text-muted-foreground hover:bg-muted'
+            }`}
+            title="Show only saved listings"
+          >
+            <Heart className={`size-3.5 ${showSavedOnly ? 'fill-current' : ''}`} />
+            Saved ({Object.keys(savedListings).length})
+          </button>
         </div>
         {nlQuery.length > MAX_NL_QUERY_CHARS * 0.7 && (
           <p className="mt-1 text-xs text-muted-foreground">{nlQuery.length}/{MAX_NL_QUERY_CHARS} characters</p>
@@ -315,9 +379,14 @@ export function FindHousingPage() {
                 <p className="text-sm text-foreground font-medium mb-1">No listings matched every filter.</p>
                 <p className="text-sm text-muted-foreground">{noResultsSuggestion}</p>
               </div>
+            ) : matchResultsFiltered.length === 0 ? (
+              <div className="flex flex-col items-center justify-center h-48 gap-2 text-muted-foreground">
+                <Heart className="size-8 opacity-30" />
+                <p>No saved listings match this search.</p>
+              </div>
             ) : (
               <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
-                {matchResults.map((r) => (
+                {matchResultsFiltered.map((r) => (
                   <RankedListingCard
                     key={r.id}
                     result={r}
@@ -326,6 +395,8 @@ export function FindHousingPage() {
                     compareChecked={compareIds.includes(r.listing.id)}
                     onToggleCompare={() => toggleCompare(r.listing.id)}
                     compareDisabled={compareIds.length >= 3 && !compareIds.includes(r.listing.id)}
+                    saved={!!savedListings[r.listing.id]}
+                    onToggleSaved={() => toggleSaved(r.listing.id)}
                   />
                 ))}
               </div>
@@ -348,6 +419,8 @@ export function FindHousingPage() {
                   compareChecked={compareIds.includes(listing.id)}
                   onToggleCompare={() => toggleCompare(listing.id)}
                   compareDisabled={compareIds.length >= 3 && !compareIds.includes(listing.id)}
+                  saved={!!savedListings[listing.id]}
+                  onToggleSaved={() => toggleSaved(listing.id)}
                 />
               ))}
             </div>
@@ -532,7 +605,7 @@ function CompareRow({ label, listings, render }: { label: string; listings: LwLi
 }
 
 function RankedListingCard({
-  result, expanded, onToggleExplain, compareChecked, onToggleCompare, compareDisabled,
+  result, expanded, onToggleExplain, compareChecked, onToggleCompare, compareDisabled, saved, onToggleSaved,
 }: {
   result: LwMatchResult;
   expanded: boolean;
@@ -540,6 +613,8 @@ function RankedListingCard({
   compareChecked: boolean;
   onToggleCompare: () => void;
   compareDisabled: boolean;
+  saved: boolean;
+  onToggleSaved: () => void;
 }) {
   const listing = result.listing;
   const breakdown: HousingMatchScoreBreakdown | null = result.scoreBreakdownJson ? JSON.parse(result.scoreBreakdownJson) : null;
@@ -556,6 +631,7 @@ function RankedListingCard({
         <div className="flex gap-1 shrink-0 items-center">
           <SourceBadge badge={listing.displayBadge} />
           {listing.priceFlag && <PriceFlagBadge flag={listing.priceFlag} />}
+          <SaveButton saved={saved} onToggle={onToggleSaved} />
         </div>
       </div>
 
@@ -639,8 +715,9 @@ function ExplainRow({ label, score, weightPct, detail }: { label: string; score:
   );
 }
 
-function ListingCard({ listing, compareChecked, onToggleCompare, compareDisabled }: {
+function ListingCard({ listing, compareChecked, onToggleCompare, compareDisabled, saved, onToggleSaved }: {
   listing: LwListing; compareChecked: boolean; onToggleCompare: () => void; compareDisabled: boolean;
+  saved: boolean; onToggleSaved: () => void;
 }) {
   const amenities = listing.amenities ? listing.amenities.split(',').map((a) => a.trim()) : [];
 
@@ -648,9 +725,10 @@ function ListingCard({ listing, compareChecked, onToggleCompare, compareDisabled
     <div className="rounded-sm border border-border bg-card p-4 hover:border-[var(--c3-style-basic-border-accent)] transition-colors">
       <div className="flex items-start justify-between gap-2 mb-2">
         <h3 className="font-medium text-foreground text-sm leading-snug">{listing.title}</h3>
-        <div className="flex gap-1 shrink-0">
+        <div className="flex gap-1 shrink-0 items-center">
           <SourceBadge badge={listing.displayBadge} />
           {listing.priceFlag && <PriceFlagBadge flag={listing.priceFlag} />}
+          <SaveButton saved={saved} onToggle={onToggleSaved} />
         </div>
       </div>
 
@@ -707,6 +785,19 @@ function ListingCard({ listing, compareChecked, onToggleCompare, compareDisabled
         </label>
       </div>
     </div>
+  );
+}
+
+function SaveButton({ saved, onToggle }: { saved: boolean; onToggle: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={(e) => { e.stopPropagation(); onToggle(); }}
+      className={`p-1 rounded-xs transition-colors ${saved ? 'text-[var(--c3-style-basic-fg-danger)]' : 'text-muted-foreground hover:text-foreground'}`}
+      title={saved ? 'Remove from saved' : 'Save this listing'}
+    >
+      <Heart className={`size-4 ${saved ? 'fill-current' : ''}`} />
+    </button>
   );
 }
 

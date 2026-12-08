@@ -1,0 +1,8 @@
+/** Flat/entity-free result of {@link DemoResetService#resetJudgeDemo}. */
+type DemoResetService.ResetResult {
+  deletedMatchRequests: !int
+  deletedCommuteProfiles: !int
+  deletedLeaseDocuments: !int
+  preservedLeaseDocuments: !int
+  reseeded: !boolean
+}

@@ -246,6 +246,13 @@ export interface ZoneTravelFallback {
   provenance: string;
 }
 
+export interface LwSavedListing {
+  id: string;
+  student: { id: string };
+  listing: LwListing;
+  savedAt: string;
+}
+
 export interface LwAgentRun {
   id: string;
   student?: { id: string };

@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import type { ReactNode } from 'react';
-import { Database, Shield, Activity, BookOpen, CheckCircle, AlertTriangle, XCircle, MapPin, Key, Loader2, Brain, CircleAlert, FileWarning, Gauge, ArrowRight } from 'lucide-react';
+import { Database, Shield, Activity, BookOpen, CheckCircle, AlertTriangle, XCircle, MapPin, Key, Loader2, Brain, CircleAlert, FileWarning, Gauge, ArrowRight, RotateCcw } from 'lucide-react';
 import { c3Call } from '@/c3Action';
 import { useErrorBoundary } from '@/components/ErrorBoundary/ErrorBoundaryContext';
 import type { LeaseRule, FetchResult, AgentUsageSummary, AgentUsageByType } from '@/Interfaces';
@@ -89,6 +89,14 @@ interface LeaseEvalSummary {
   caseResultsJson: string;
 }
 
+interface DemoResetResult {
+  deletedMatchRequests: number;
+  deletedCommuteProfiles: number;
+  deletedLeaseDocuments: number;
+  preservedLeaseDocuments: number;
+  reseeded: boolean;
+}
+
 export function AdminPage() {
   const { reportError } = useErrorBoundary();
   const [rules, setRules] = useState<LeaseRule[]>([]);
@@ -112,6 +120,9 @@ export function AdminPage() {
 
   const [leaseEvalRunning, setLeaseEvalRunning] = useState(false);
   const [leaseEvalSummary, setLeaseEvalSummary] = useState<LeaseEvalSummary | null>(null);
+
+  const [resetRunning, setResetRunning] = useState(false);
+  const [resetResult, setResetResult] = useState<DemoResetResult | null>(null);
 
   const [usageLoading, setUsageLoading] = useState(true);
   const [usage24h, setUsage24h] = useState<AgentUsageSummary | null>(null);
@@ -268,6 +279,24 @@ export function AdminPage() {
       reportError(err as Error);
     } finally {
       setLeaseEvalRunning(false);
+    }
+  };
+
+  const handleResetDemo = async () => {
+    if (!window.confirm(
+      "Reset the judge_demo account? This deletes any housing searches, cached commute profiles, and any lease the judge uploaded during their session (the one canonical pre-analyzed sample lease is kept), then restores the student profile, schedule, and 3 saved listings to their shipped values."
+    )) {
+      return;
+    }
+    setResetRunning(true);
+    setResetResult(null);
+    try {
+      const result: DemoResetResult = await c3Call('DemoResetService', 'resetJudgeDemo', null, []);
+      setResetResult(result);
+    } catch (err) {
+      reportError(err as Error);
+    } finally {
+      setResetRunning(false);
     }
   };
 
@@ -533,6 +562,38 @@ export function AdminPage() {
                     </pre>
                   )}
                 </div>
+              )}
+            </div>
+
+            {/* Reset demo card */}
+            <div className="mt-4 rounded-sm border border-border bg-card p-4">
+              <div className="flex items-center gap-2 mb-2">
+                <RotateCcw className="size-4 text-primary" />
+                <h3 className="text-sm font-semibold text-foreground">Reset Demo</h3>
+              </div>
+              <p className="text-xs text-muted-foreground mb-3">
+                Clears any housing searches, cached commute profiles, and judge-uploaded leases from the
+                <code> seed_student_judge_demo</code> account (the one pre-analyzed sample lease is kept —
+                re-running it costs real LLM calls), then restores the profile, schedule, and 3 saved
+                listings to their shipped values. Use this between demo runs.
+              </p>
+              <button
+                type="button"
+                onClick={handleResetDemo}
+                disabled={resetRunning}
+                className="px-3 py-1.5 rounded-xs border border-border text-foreground text-sm font-medium hover:bg-muted disabled:opacity-50 flex items-center gap-1.5"
+              >
+                {resetRunning && <Loader2 className="size-3.5 animate-spin" />}
+                Reset judge_demo account
+              </button>
+              {resetResult && (
+                <p className="mt-3 text-sm text-foreground">
+                  Deleted <strong>{resetResult.deletedMatchRequests}</strong> housing search(es),{' '}
+                  <strong>{resetResult.deletedCommuteProfiles}</strong> cached commute profile(s), and{' '}
+                  <strong>{resetResult.deletedLeaseDocuments}</strong> judge-uploaded lease(s)
+                  {' '}(kept <strong>{resetResult.preservedLeaseDocuments}</strong> canonical sample lease(s)).
+                  Profile, schedule, and saved listings restored to their shipped values.
+                </p>
               )}
             </div>
           </div>

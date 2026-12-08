@@ -1,0 +1,21 @@
+/**
+ * LwSavedListing — a {@link LwStudent}'s bookmark on an {@link LwListing}.
+ *
+ * A thin join row (no custom logic): the frontend creates/removes these
+ * directly via the standard CRUD actions every entity type already has
+ * (`create`, `remove`) rather than through a dedicated service type. The
+ * composite `@db(unique=...)` index makes "save" idempotent-safe — a repeat
+ * save on the same (student, listing) pair fails cleanly instead of
+ * creating a duplicate bookmark.
+ */
+@db(unique=['student, listing'])
+entity type LwSavedListing {
+  /** Student who saved the listing. */
+  student: !LwStudent
+
+  /** The saved listing. */
+  listing: !LwListing
+
+  /** Datetime the listing was saved. */
+  savedAt: !datetime
+}

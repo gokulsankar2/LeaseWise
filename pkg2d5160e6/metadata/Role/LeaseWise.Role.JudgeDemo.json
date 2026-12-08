@@ -23,6 +23,9 @@
     "allow:LeaseChat:read:",
     "allow:HousingMatchEngine:read:",
     "allow:HousingMatchEngine:write:",
-    "allow:RouterAgent:write:"
+    "allow:RouterAgent:write:",
+    "allow:LwSavedListing:read:",
+    "allow:LwSavedListing:write:",
+    "allow:LwSavedListing:delete:"
   ]
 }

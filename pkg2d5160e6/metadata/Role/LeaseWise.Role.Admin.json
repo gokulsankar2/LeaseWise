@@ -53,6 +53,9 @@
     "allow:LeaseWiseLlmClient:write:",
     "allow:LeaseDocumentProcessor:write:",
     "allow:LeaseChat:read:",
-    "allow:LeaseEvalRunner:read:"
+    "allow:LeaseEvalRunner:read:",
+    "allow:HousingMatchEngine:read:",
+    "allow:HousingMatchEngine:write:",
+    "allow:RouterAgent:write:"
   ]
 }

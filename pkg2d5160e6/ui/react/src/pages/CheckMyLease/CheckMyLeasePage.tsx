@@ -256,6 +256,7 @@ export function CheckMyLeasePage() {
                 disabled={deleting}
                 className="px-2 py-1.5 rounded-xs border border-border text-[var(--c3-style-basic-fg-danger)] hover:bg-[var(--c3-style-basic-bg-danger-subtle)] disabled:opacity-50"
                 title="Delete my document"
+                aria-label="Delete this lease document"
               >
                 {deleting ? <Loader2 className="size-4 animate-spin" /> : <Trash2 className="size-4" />}
               </button>
@@ -493,6 +494,7 @@ export function CheckMyLeasePage() {
                   onClick={handleSendChat}
                   disabled={chatSending || !chatInput.trim()}
                   className="p-1.5 rounded-xs bg-primary text-primary-foreground disabled:opacity-50"
+                  aria-label="Send question"
                 >
                   <Send className="size-4" />
                 </button>

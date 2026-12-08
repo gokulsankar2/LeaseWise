@@ -151,6 +151,7 @@ export function RouterChat() {
             onClick={() => send(input)}
             disabled={sending || !input.trim()}
             className="p-2 rounded-xs bg-primary text-primary-foreground disabled:opacity-50"
+            aria-label="Send message"
           >
             <Send className="size-4" />
           </button>
@@ -240,6 +241,8 @@ function ChatTurnView({ turn, onDeepLink, onFeedback }: {
               onClick={() => onFeedback('up')}
               className={`p-1 rounded-xs ${turn.feedback === 'up' ? 'text-[var(--c3-style-basic-fg-success)]' : 'text-muted-foreground hover:text-foreground'}`}
               title="Helpful"
+              aria-label="Mark this answer as helpful"
+              aria-pressed={turn.feedback === 'up'}
             >
               <ThumbsUp className="size-3.5" />
             </button>
@@ -248,6 +251,8 @@ function ChatTurnView({ turn, onDeepLink, onFeedback }: {
               onClick={() => onFeedback('down')}
               className={`p-1 rounded-xs ${turn.feedback === 'down' ? 'text-[var(--c3-style-basic-fg-danger)]' : 'text-muted-foreground hover:text-foreground'}`}
               title="Not helpful"
+              aria-label="Mark this answer as not helpful"
+              aria-pressed={turn.feedback === 'down'}
             >
               <ThumbsDown className="size-3.5" />
             </button>

@@ -236,6 +236,7 @@ export function FindHousingPage() {
               onClick={handleClearSearch}
               className="px-2 py-2 rounded-xs border border-border text-muted-foreground hover:bg-muted inline-flex items-center gap-1"
               title="Clear search"
+              aria-label="Clear search"
             >
               <X className="size-4" />
             </button>
@@ -540,6 +541,8 @@ function WeightSlider({ label, value, onChange }: { label: string; value: number
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
         className="w-full"
+        aria-label={`${label} weight`}
+        aria-valuetext={`${value}`}
       />
     </div>
   );
@@ -570,7 +573,7 @@ function CompareBar({ count, listings, onClear, onRemove }: {
                   <th key={l.id} className="py-1.5 pr-3 font-medium">
                     <div className="flex items-center gap-1">
                       {l.title}
-                      <button type="button" onClick={() => onRemove(l.id)} className="text-muted-foreground hover:text-foreground">
+                      <button type="button" onClick={() => onRemove(l.id)} className="text-muted-foreground hover:text-foreground" aria-label={`Remove ${l.title} from comparison`}>
                         <X className="size-3" />
                       </button>
                     </div>
@@ -795,6 +798,8 @@ function SaveButton({ saved, onToggle }: { saved: boolean; onToggle: () => void 
       onClick={(e) => { e.stopPropagation(); onToggle(); }}
       className={`p-1 rounded-xs transition-colors ${saved ? 'text-[var(--c3-style-basic-fg-danger)]' : 'text-muted-foreground hover:text-foreground'}`}
       title={saved ? 'Remove from saved' : 'Save this listing'}
+      aria-label={saved ? 'Remove from saved' : 'Save this listing'}
+      aria-pressed={saved}
     >
       <Heart className={`size-4 ${saved ? 'fill-current' : ''}`} />
     </button>

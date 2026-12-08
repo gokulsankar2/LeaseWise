@@ -435,3 +435,17 @@ page makes no `c3Call` at all and so can't hit the recurring Playwright-session
   variance), 0 hallucinated citations, and confirmed exactly one new
   `LeaseEvalRun` row was created.
 - `npm run build` clean, no `Pkg.Issue` entries.
+
+### Accessibility pass (partial — icon-only buttons + range inputs)
+Added `aria-label` (and `aria-pressed`/`aria-valuetext` where applicable)
+to every icon-only `<button>` that was missing one: RouterChat's send
+button and 👍/👎 feedback buttons, Find Housing's clear-search button,
+compare-row remove button, and the save/heart toggle, Check My Lease's
+delete-document and send-chat buttons, and the 4 housing-match weight
+sliders (`<input type="range">`, which needs its own `aria-label` — a
+sibling `<span>` isn't programmatically associated with it). Scanned
+Plan My Commute, Admin, Home, and SideNav too — their buttons all already
+have visible text alongside any icon, so no changes needed there.
+**Not done**: a full keyboard-nav walkthrough, contrast audit, or a mobile
+layout check (Phase 6 item 6) — this pass only covered the specific
+icon-only-button gap, not the whole accessibility checklist.

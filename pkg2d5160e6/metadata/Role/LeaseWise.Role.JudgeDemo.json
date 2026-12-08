@@ -20,6 +20,9 @@
     "allow:LwTravelTimeStat:read:",
     "allow:LwTransitStop:read:",
     "allow:CommuteCalculator:write:",
-    "allow:LeaseChat:read:"
+    "allow:LeaseChat:read:",
+    "allow:HousingMatchEngine:read:",
+    "allow:HousingMatchEngine:write:",
+    "allow:RouterAgent:write:"
   ]
 }

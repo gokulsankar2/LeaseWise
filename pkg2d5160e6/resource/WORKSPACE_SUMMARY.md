@@ -509,3 +509,52 @@ whole intended body.
 - Ran `DemoResetService.resetJudgeDemo()` afterward to leave the demo
   account's commute-profile cache clean (the canonical lease and 3 saved
   listings were untouched, as designed).
+
+## Phase 6 continued — mobile layout check (Phase 6 item 6)
+
+### Real bug found and fixed: no responsive mobile nav at all
+Screenshot-verified at a 375×667 (phone-sized) viewport: the fixed `w-56`
+`SideNav` ate roughly half the screen and every page's content was
+clipped/truncated on the right with no way to see or dismiss the sidebar —
+this directly contradicts the master prompt's own Phase 6 acceptance
+criterion ("a fresh @umich.edu user on a **phone** can sign up and use all
+three features on staging").
+
+**Fix** (kept the existing bespoke `SideNav.tsx` — did not migrate to the
+design system's `SideNavPanelV2` primitives, to avoid risking the
+already-established desktop visual polish from an earlier session for a
+system I hadn't used before):
+- `SideNav.tsx` now takes `mobileOpen`/`onRequestClose` props. At `md:` and
+  up it's unchanged (`md:static md:w-56 md:translate-x-0`, always visible).
+  Below `md:`, it's a `fixed inset-y-0 left-0 z-50` drawer that starts
+  `-translate-x-full` (off-screen) and slides in to `translate-x-0` when
+  open, with a `fixed inset-0 bg-black/50` backdrop button (click-to-close)
+  rendered only when open. Added a close (`X`) button next to the logo,
+  visible only on mobile (`md:hidden`). Every `NavLink` now also calls
+  `onRequestClose` on click, so picking a destination auto-closes the drawer.
+- `App.tsx` now owns `mobileNavOpen` state and renders a compact top bar
+  (`flex md:hidden` — hidden at `md:` and up, where the full sidebar is
+  already visible) with a hamburger (`Menu` icon) button that opens the
+  drawer, plus the logo/title.
+
+### Verified
+- **UI-verified** via Playwright screenshots at 375×667: before the fix,
+  content was visibly clipped with no nav access; after, a clean top bar +
+  full-width content, and clicking the hamburger visually opens the drawer
+  with the backdrop dimming the page behind it; clicking a nav link
+  navigates AND closes the drawer (confirmed on Find Housing, which also
+  surfaced the pre-existing, already-documented stale-401 ErrorBoundary
+  state — unrelated to this change).
+- **UI-verified** at 1280×800 (desktop) with a genuine fresh page load
+  (`about:blank` → target URL, since a same-document hash-only
+  `page.goto()` does NOT force React to remount, and can show a stale
+  previous page's crashed `ErrorBoundary` state — this is the pre-existing
+  issue already documented earlier in this file; the first "desktop looks
+  broken" screenshot taken right after this fix was exactly that artifact,
+  not a regression): layout is pixel-identical to before this change.
+- `npm run build` clean.
+
+### Still not done (Phase 6 item 6 remainder)
+A full keyboard-only navigation walkthrough and a contrast ratio audit —
+only the specific "phone-sized viewport" failure was targeted and fixed
+this pass.

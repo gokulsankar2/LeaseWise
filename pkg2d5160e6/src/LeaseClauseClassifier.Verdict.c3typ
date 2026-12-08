@@ -1,0 +1,26 @@
+/**
+ * LeaseClauseClassifier.Verdict — the structured result of classifying one
+ * clause against its candidate rules.
+ */
+type LeaseClauseClassifier.Verdict {
+  /** standard, advisory, or likely_unenforceable. */
+  label: !string
+
+  /** Rule IDs cited — always validated to be a subset of the candidates shown to the model. */
+  ruleIds: [string]
+
+  /** Plain-English explanation written for a student audience. */
+  explanationPlainEnglish: string
+
+  /** Confidence 0–1. Halved whenever a hallucinated rule id had to be dropped. */
+  confidence: !float
+
+  /** Suggested questions to ask the landlord. */
+  suggestedQuestions: [string]
+
+  /** Suggested edit or negotiation point. */
+  suggestedEdit: string
+
+  /** Prompt + completion tokens spent classifying this one clause (0–2 LLM calls: one retry on malformed JSON). */
+  tokensUsed: int
+}

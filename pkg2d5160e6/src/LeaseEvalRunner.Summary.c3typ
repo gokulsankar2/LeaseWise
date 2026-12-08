@@ -1,0 +1,20 @@
+/**
+ * LeaseEvalRunner.Summary — aggregate results of one eval run, gating the
+ * staging deploy per the master prompt (fail if accuracy < 90% or any
+ * hallucinated citation).
+ */
+type LeaseEvalRunner.Summary {
+  totalCases: !int
+  passedCases: !int
+  accuracy: !float
+  hallucinatedCitationCount: !int
+
+  /** Precision on likely_unenforceable (red) cases only. */
+  redPrecision: float
+
+  /** Recall on likely_unenforceable (red) cases only. */
+  redRecall: float
+
+  /** JSON array of {@link LeaseEvalRunner.CaseResult} for drill-down. */
+  caseResultsJson: !string
+}

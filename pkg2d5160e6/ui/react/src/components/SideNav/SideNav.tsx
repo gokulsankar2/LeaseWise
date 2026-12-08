@@ -6,15 +6,15 @@ export function SideNav() {
   return (
     <nav className="flex flex-col h-full w-56 shrink-0 border-r border-border bg-card">
       {/* Logo */}
-      <div className="flex items-center gap-2 px-4 py-4 border-b border-border">
-        <div className="size-7 rounded-sm bg-primary flex items-center justify-center text-primary-foreground font-bold text-sm">
+      <div className="flex items-center gap-2.5 px-4 py-4 border-b border-border">
+        <div className="size-8 rounded-sm bg-primary flex items-center justify-center text-primary-foreground font-bold text-sm shrink-0">
           LW
         </div>
-        <span className="font-semibold text-foreground text-sm">LeaseWise</span>
+        <span className="font-semibold text-foreground text-sm tracking-tight">LeaseWise</span>
       </div>
 
       {/* Nav Items */}
-      <div className="flex-1 overflow-y-auto py-2">
+      <div className="flex-1 overflow-y-auto py-3">
         {navItems.map((item) => {
           const Icon = item.icon;
           return (
@@ -24,15 +24,25 @@ export function SideNav() {
               end={item.path === '/'}
               className={({ isActive }) =>
                 cn(
-                  'flex items-center gap-3 px-4 py-2.5 mx-2 my-0.5 rounded-sm text-sm font-medium transition-colors',
+                  'relative flex items-center gap-3 px-4 py-2.5 mx-2 my-0.5 rounded-sm text-sm font-medium transition-colors',
                   isActive
-                    ? 'bg-accent text-foreground'
-                    : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+                    ? 'bg-[var(--c3-style-basic-bg-selected)] text-foreground'
+                    : 'text-muted-foreground hover:bg-[var(--c3-style-basic-bg-hover)] hover:text-foreground'
                 )
               }
             >
-              <Icon className="size-4 shrink-0" />
-              <span>{item.label}</span>
+              {({ isActive }) => (
+                <>
+                  <span
+                    className={cn(
+                      'absolute left-0 top-1/2 -translate-y-1/2 h-4 w-0.5 rounded-full bg-primary transition-opacity',
+                      isActive ? 'opacity-100' : 'opacity-0'
+                    )}
+                  />
+                  <Icon className={cn('size-4 shrink-0', isActive && 'text-primary')} />
+                  <span>{item.label}</span>
+                </>
+              )}
             </NavLink>
           );
         })}

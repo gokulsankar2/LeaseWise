@@ -1,0 +1,38 @@
+/**
+ * RouterAgent — the Phase 5 Unified Assistant. A single chat entry point that
+ * classifies each message into an intent (`match`, `lease`, `commute`,
+ * `multi_step`, `account_help`, or `out_of_scope`, per the master prompt's
+ * Router agent system prompt) and calls the relevant specialist agent(s) —
+ * {@link HousingMatchEngine}, {@link LeaseChat}, {@link CommuteCalculator} —
+ * as tools, rather than answering from its own knowledge.
+ *
+ * For `multi_step` requests the router builds and executes a short ordered
+ * plan (max 6 steps) and returns every step's label/status/result so the UI
+ * can show a visible trace, per the acceptance criteria in the master
+ * prompt's Phase 5 prompt.
+ *
+ * Every call is logged as an {@link LwAgentRun} (`agentType = "router"`);
+ * {@link #submitFeedback} records the 👍/👎 the UI collects on each answer.
+ *
+ * Context is scoped to one student's own data only (their most recent
+ * {@link LwSchedule}, most recent complete {@link LeaseDocument}) — never
+ * another student's records, per the master prompt's "no cross-user
+ * context ever" rule.
+ */
+type RouterAgent {
+  /**
+   * Classifies `message`, executes the relevant specialist agent(s) for
+   * `studentId`, and returns a plain, flat {@link RouterAgent.AnswerResult}.
+   * (Deliberately flat / entity-free: nesting entity references inside a
+   * custom struct return type truncates them to id-only stubs across the
+   * action-return boundary — see the same note on
+   * {@link HousingMatchEngine#runMatch}. The UI re-fetches anything it needs
+   * by id, e.g. `LwMatchResult` for a `match` intent.)
+   */
+  @action(group+='write')
+  ask: function(studentId: !string, message: !string): RouterAgent.AnswerResult js
+
+  /** Records 👍 (`"up"`) or 👎 (`"down"`) feedback on a previously logged {@link LwAgentRun}. */
+  @action(group+='write')
+  submitFeedback: function(agentRunId: !string, feedback: !string): boolean js
+}

@@ -1,0 +1,17 @@
+/**
+ * LeaseDocTextExtractor.ExtractResult — the output of extracting text from
+ * an uploaded lease file.
+ */
+type LeaseDocTextExtractor.ExtractResult {
+  /** Full extracted text, with `[PAGE n]` markers between pages for anchor tracking. */
+  fullText: !string
+
+  /** Number of pages (DOCX files are treated as a single page). */
+  pageCount: !int
+
+  /** True if any page had little or no extractable text, suggesting a scanned/image-only document. */
+  ocrNeeded: !boolean
+
+  /** JSON array of `{pageNumber, text}` for each page. */
+  pageTextsJson: string
+}

@@ -19,6 +19,7 @@
     "allow:ZoneTravelFallback:read:",
     "allow:LwTravelTimeStat:read:",
     "allow:LwTransitStop:read:",
-    "allow:CommuteCalculator:write:"
+    "allow:CommuteCalculator:write:",
+    "allow:LeaseChat:read:"
   ]
 }

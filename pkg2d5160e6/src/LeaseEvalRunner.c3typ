@@ -1,0 +1,15 @@
+/**
+ * LeaseEvalRunner — runs the Phase 3 accuracy gate: single-clause
+ * classification cases from `data/eval/lease_eval_cases.json`
+ * (embedded here as fixtures) through the real {@link RuleRetriever} +
+ * {@link LeaseClauseClassifier} pipeline, and reports accuracy, red-label
+ * precision/recall, and hallucinated-citation count.
+ *
+ * Per the master prompt, a deploy to staging should fail if accuracy falls
+ * below 90% or any citation is hallucinated (not a real {@link LeaseRule} id).
+ */
+type LeaseEvalRunner {
+  /** Runs every embedded single-clause case and returns the aggregate summary. */
+  @action(group+='read')
+  runLeaseEvalCases: function(): LeaseEvalRunner.Summary js
+}

@@ -1,0 +1,53 @@
+/**
+ * LeaseDocumentProcessor — runs the full Phase 3 pipeline for one uploaded
+ * lease: extract text, redact PII (before anything reaches an LLM), split
+ * into clauses, classify every clause against the rule library, detect
+ * missing required disclosures, and persist everything as a
+ * {@link LeaseDocument} with its {@link LeaseClause} and
+ * {@link LeaseFinding} children.
+ *
+ * {@link #processUpload} is for binary files (PDF/DOCX) encoded as base64 by
+ * the browser's file input. {@link #processPlainText} is for already-extracted
+ * text (used by the eval harness against `sample_lease_redflags.md`, and as a
+ * fallback if OCR/extraction cannot run).
+ *
+ * Guarded by {@link UsageGuard}: {@link #processUpload} rejects a file over
+ * {@link UsageGuard#MAX_UPLOAD_BYTES} and a student who has already uploaded
+ * {@link UsageGuard#MAX_LEASE_UPLOADS_PER_DAY} documents in the last 24h,
+ * both before any processing starts; {@link #runPipeline} rejects a document
+ * over {@link UsageGuard#MAX_PAGES_PER_DOCUMENT} pages before clause
+ * classification (the most expensive step — one LLM call per clause, capped
+ * again at {@link UsageGuard#MAX_CLAUSES_CLASSIFIED_PER_DOCUMENT} as a
+ * backstop) and logs the pipeline's real total token usage on the resulting
+ * {@link LwAgentRun#tokenCount}.
+ */
+type LeaseDocumentProcessor {
+  /** Default retention window in days before a document may be deleted. */
+  DEFAULT_RETENTION_DAYS: const int = 30
+
+  /** Processes an uploaded PDF/DOCX (base64-encoded) end to end and returns the resulting document. */
+  @action(group+='write')
+  processUpload: function(
+    studentId: !string,
+    originalFilename: !string,
+    mimeType: !string,
+    base64Content: !string,
+    shareAnonymized: boolean
+  ): LeaseDocument js
+
+  /** Processes already-extracted plain text (e.g. a Markdown sample lease) end to end. */
+  @action(group+='write')
+  processPlainText: function(
+    studentId: !string,
+    originalFilename: !string,
+    plainText: !string,
+    shareAnonymized: boolean
+  ): LeaseDocument js
+
+  /**
+   * Shared pipeline core: redact, split, classify, detect missing
+   * disclosures, and write clause/finding children for an already-created
+   * {@link LeaseDocument} whose `redactedText` is not yet set.
+   */
+  runPipeline: function(documentId: !string, rawFullText: !string): LeaseDocument js
+}

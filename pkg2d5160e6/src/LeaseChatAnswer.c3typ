@@ -1,0 +1,13 @@
+/**
+ * LeaseChatAnswer — the structured result of one {@link LeaseChat#ask} call.
+ */
+type LeaseChatAnswer {
+  /** The model's answer text. */
+  answer: !string
+
+  /** JSON array of `{type: "clause"|"rule", ref: "..."}` — validated against this document's real clauses and the rule library. */
+  citationsJson: string
+
+  /** True if the answer touched a likely_unenforceable finding and the UI should show the Student Legal Services link. */
+  escalateToSls: !boolean
+}

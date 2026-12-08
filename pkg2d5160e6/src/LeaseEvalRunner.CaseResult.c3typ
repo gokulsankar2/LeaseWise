@@ -1,0 +1,13 @@
+/**
+ * LeaseEvalRunner.CaseResult — the outcome of one single-clause eval case.
+ */
+type LeaseEvalRunner.CaseResult {
+  caseId: !string
+  clauseText: !string
+  expectedLabel: !string
+  actualLabel: !string
+  passed: !boolean
+  expectedRuleIds: [string]
+  actualRuleIds: [string]
+  hallucinatedCitations: [string]
+}

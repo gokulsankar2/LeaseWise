@@ -1,0 +1,18 @@
+/**
+ * PiiRedactor — detects and redacts personal information from lease text
+ * BEFORE any text reaches an LLM, per the master prompt's PII handling
+ * requirement. Covers names (heuristically, near common lease-party labels),
+ * emails, phone numbers, SSNs, bank/account numbers, signature lines, and
+ * unit numbers.
+ *
+ * Deliberately does NOT redact dollar amounts or dates — both are required
+ * for lease-term and cost analysis.
+ *
+ * This is a regex-based heuristic redactor for a triage tool, not a
+ * production-grade PII scrubber. The upload UI shows the result as a
+ * redaction preview the student can review before analysis proceeds.
+ */
+type PiiRedactor {
+  /** Redacts PII from `text` and returns the redacted text plus a span list. */
+  redact: function(text: !string): PiiRedactor.RedactionResult js
+}

@@ -1,0 +1,13 @@
+/**
+ * LeaseDocTextExtractor — extracts text from an uploaded lease file (PDF or
+ * DOCX) using `pypdf` / `python-docx` in the `py-leasedocs_312` runtime.
+ *
+ * If a page has little or no extractable text, {@link #extractFromBase64}
+ * sets {@link LeaseDocTextExtractor.ExtractResult#ocrNeeded} so the upload UI
+ * can tell the student their document may be scanned and not yet supported
+ * (OCR is out of scope for this pass — see the Admin data-source status).
+ */
+type LeaseDocTextExtractor {
+  /** Decodes `base64Content` and extracts its text per `mimeType` (`application/pdf` or a DOCX content type). */
+  extractFromBase64: function(base64Content: !string, mimeType: !string): LeaseDocTextExtractor.ExtractResult py-leasedocs_312
+}

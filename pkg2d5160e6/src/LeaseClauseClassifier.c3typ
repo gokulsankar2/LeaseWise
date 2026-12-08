@@ -1,0 +1,22 @@
+/**
+ * LeaseClauseClassifier — the LLM-judge half of the clause classification
+ * pipeline. Given a clause and the candidate rule IDs {@link RuleRetriever}
+ * shortlisted, asks the configured LLM to decide `standard` / `advisory` /
+ * `likely_unenforceable` as strict JSON, **restricted to citing only the
+ * candidate rule IDs it was shown**.
+ *
+ * Every returned rule ID is re-validated server-side against the candidate
+ * list: any ID the model invents that is not in the candidates (or not a
+ * real {@link LeaseRule}) is dropped and {@link LeaseClauseClassifier.Verdict#confidence}
+ * is halved. This is the structural guarantee behind the master prompt's
+ * "0 hallucinated citations" requirement — it does not rely on the model
+ * alone to follow the instruction.
+ *
+ * If {@link RuleRetriever} found zero candidates for a clause, the clause is
+ * classified `standard` directly without an LLM call — there is nothing in
+ * the library to ground a finding against.
+ */
+type LeaseClauseClassifier {
+  /** Classifies `clauseText` against `candidateRuleIds` (from {@link RuleRetriever}). */
+  classify: function(clauseText: !string, candidateRuleIds: [string]): LeaseClauseClassifier.Verdict js
+}

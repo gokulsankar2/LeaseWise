@@ -47,4 +47,15 @@ entity type LwAgentRun {
 
   /** Error message if the run failed. */
   errorMessage: string
+
+  /**
+   * Aggregates every logged run into per-{@link #agentType} run/token
+   * counts, for the Admin page's usage dashboard. Pass `windowHours` (e.g.
+   * 24) to scope to a recent window, or null for all time (bounded to the
+   * most recent rows — see the implementation note on `MAX_ROWS_SCANNED`).
+   * This is how {@link UsageGuard}'s quota enforcement becomes visible
+   * spend, not just a silent cap.
+   */
+  @action(group+='read')
+  usageSummary: function(windowHours: int): LwAgentRun.UsageSummary js
 }

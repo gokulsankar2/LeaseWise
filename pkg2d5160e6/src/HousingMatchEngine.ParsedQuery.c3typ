@@ -1,0 +1,8 @@
+/** Structured filters parsed from a natural-language housing request. */
+type HousingMatchEngine.ParsedQuery {
+  /** JSON object: {maxBudgetPerPerson, minBedrooms, maxBedrooms, requiredAmenities: [...]}. */
+  parsedFiltersJson: !string
+
+  /** Human-readable one-line restatement of the parsed request, for the chip row. */
+  summary: !string
+}

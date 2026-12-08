@@ -220,6 +220,7 @@ export interface LwMatchRequest {
   weightsJson?: string;
   schedule?: { id: string };
   requestedAt: string;
+  noResultsSuggestion?: string | null;
 }
 
 export interface LwMatchResult {
@@ -261,9 +262,83 @@ export interface LwAgentRun {
   errorMessage?: string;
 }
 
+/** One row of LwAgentRun.UsageSummary.byAgentTypeJson */
+export interface AgentUsageByType {
+  agentType: string;
+  runCount: number;
+  tokenCount: number;
+}
+
+/** Return shape of LwAgentRun.usageSummary */
+export interface AgentUsageSummary {
+  windowHours: number | null;
+  totalRuns: number;
+  totalTokens: number;
+  quotaRejections: number;
+  byAgentTypeJson: string;
+}
+
+/** Return shape of RouterAgent.ask */
+export interface RouterAnswerResult {
+  intent: 'match' | 'lease' | 'commute' | 'multi_step' | 'account_help' | 'out_of_scope';
+  planStepsJson: string;
+  answer: string;
+  deepLinksJson: string;
+  agentRunId?: string | null;
+  clarifyingQuestion?: string | null;
+}
+
+export interface RouterPlanStep {
+  label: string;
+  status: 'done' | 'skipped';
+  resultSummary: string;
+}
+
+export interface RouterDeepLink {
+  label: string;
+  path: string;
+}
+
 /** Generic C3 fetch result shape */
 export interface FetchResult<T> {
   objs: T[];
   count: number;
   hasMore?: boolean;
+}
+
+/** Return shape of HousingMatchEngine.parseNlQuery */
+export interface ParsedHousingQuery {
+  parsedFiltersJson: string;
+  summary: string;
+}
+
+/** Parsed structured filters, as stored in LwMatchRequest.parsedFiltersJson / HousingMatchEngine.ParsedQuery */
+export interface HousingMatchFilters {
+  maxBudgetPerPerson: number | null;
+  minBedrooms: number | null;
+  maxBedrooms: number | null;
+  requiredAmenities: string[];
+}
+
+/** Scoring weights, as stored in LwMatchRequest.weightsJson (0-100 sliders, pre-normalization) */
+export interface HousingMatchWeights {
+  cost: number;
+  commute: number;
+  leaseRisk: number;
+  amenityFit: number;
+}
+
+/** Shape of LwMatchResult.scoreBreakdownJson */
+export interface HousingMatchScoreBreakdown {
+  costScore: number;
+  commuteScore: number;
+  leaseRiskScore: number;
+  amenityScore: number;
+  weights: HousingMatchWeights;
+  raw: {
+    trueMonthlyCost: number;
+    semesterCommuteHours: number | null;
+    commuteDataTier: string | null;
+    priceFlag: string | null;
+  };
 }

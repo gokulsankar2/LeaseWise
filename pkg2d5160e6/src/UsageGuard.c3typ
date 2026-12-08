@@ -1,0 +1,65 @@
+/**
+ * UsageGuard — the single source of truth for every per-student quota and
+ * input-size cap that protects LeaseWise's LLM-calling agents (Router,
+ * Housing Match, Lease Chat, Lease Review) from runaway token spend.
+ *
+ * {@link LwAgentRun} already models {@link LwAgentRun#tokenCount} "for...
+ * per-user rate-limiting" (see its doc comment), but nothing enforced that
+ * until this type. Every agent entry point ({@link RouterAgent#ask},
+ * {@link HousingMatchEngine#parseNlQuery}, {@link LeaseChat#ask},
+ * {@link LeaseDocumentProcessor#processUpload}) calls
+ * {@link #assertUnderDailyLimit} and {@link #assertTextLength} (and, for
+ * uploads, {@link #assertUploadSize}) BEFORE doing any LLM work, so a quota
+ * breach never costs a token.
+ *
+ * All limits are generous for a single student's real usage and deliberately
+ * stingy against automated abuse or a runaway script; tune the constants
+ * here rather than scattering numbers across each agent.
+ */
+type UsageGuard {
+  /** Rolling 24h window checked by every quota below (not a calendar day, to avoid a midnight reset loophole). */
+  QUOTA_WINDOW_HOURS: const int = 24
+
+  /** Max {@link LeaseChat#ask} calls per student per rolling 24h. */
+  MAX_LEASE_CHAT_PER_DAY: const int = 40
+
+  /** Max {@link HousingMatchEngine#parseNlQuery} calls per student per rolling 24h (shares the `match` {@link LwAgentRun#agentType} bucket with {@link HousingMatchEngine#runMatch}). */
+  MAX_HOUSING_SEARCHES_PER_DAY: const int = 30
+
+  /** Max {@link RouterAgent#ask} calls per student per rolling 24h — gates the Unified Assistant before it even classifies intent. */
+  MAX_ROUTER_MESSAGES_PER_DAY: const int = 40
+
+  /** Max {@link LeaseDocumentProcessor#processUpload} calls per student per rolling 24h — the single most expensive action (up to {@link #MAX_CLAUSES_CLASSIFIED_PER_DOCUMENT} LLM calls each). */
+  MAX_LEASE_UPLOADS_PER_DAY: const int = 5
+
+  /** Max characters accepted for a free-text lease-chat question or router message. */
+  MAX_QUESTION_CHARS: const int = 600
+
+  /** Max characters accepted for a free-text natural-language housing search. */
+  MAX_NL_QUERY_CHARS: const int = 300
+
+  /** Max decoded upload size in bytes (~15 MB) before {@link LeaseDocumentProcessor#processUpload} rejects a file outright. */
+  MAX_UPLOAD_BYTES: const int = 15000000
+
+  /** Max pages {@link LeaseDocumentProcessor} will run through clause classification; longer documents are rejected with a clear message rather than silently truncated. */
+  MAX_PAGES_PER_DOCUMENT: const int = 40
+
+  /** Hard ceiling on clauses classified for one document (one LLM call each) — a backstop in case clause count is disproportionate to page count. */
+  MAX_CLAUSES_CLASSIFIED_PER_DOCUMENT: const int = 60
+
+  /** Common prefix on every error {@link #assertUnderDailyLimit} throws, so a caller (e.g. {@link RouterAgent}) can detect a quota rejection and show it verbatim instead of a generic failure message. */
+  QUOTA_ERROR_PREFIX: const string = "Daily limit reached: "
+
+  /**
+   * Throws a clear, student-facing error if `studentId` has already logged
+   * `limitPerDay` or more {@link LwAgentRun} rows of `agentType` in the last
+   * {@link #QUOTA_WINDOW_HOURS} hours. Call this BEFORE any LLM call.
+   */
+  assertUnderDailyLimit: function(studentId: string, agentType: !string, limitPerDay: !int) js
+
+  /** Throws a clear error if `text` is longer than `maxChars`. `fieldLabel` names the field in the message (e.g. "question"). */
+  assertTextLength: function(text: string, maxChars: !int, fieldLabel: !string) js
+
+  /** Throws a clear error if the base64-encoded `base64Content` would decode to more than {@link #MAX_UPLOAD_BYTES}. */
+  assertUploadSize: function(base64Content: !string) js
+}

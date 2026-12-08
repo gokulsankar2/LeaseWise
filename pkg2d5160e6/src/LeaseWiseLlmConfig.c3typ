@@ -1,0 +1,34 @@
+/**
+ * LeaseWiseLlmConfig — tracks whether an admin has opted into routing the
+ * Lease Agent's clause classification and Lease Chat through their own AWS
+ * Bedrock account, and which model to use if so.
+ *
+ * By default, every LLM call ({@link LeaseWiseLlmClient#complete}) goes
+ * through the platform's already-provisioned `default-completions`
+ * {@link GenaiCore.Llm.Completion.Client} — no AWS setup, keys, or admin
+ * action required. {@link #credentialsConfigured} does NOT gate whether the
+ * Lease Agent's LLM features work; it only toggles whether this app routes
+ * through an admin-supplied AWS account instead of the platform default.
+ *
+ * The AWS access key and secret key themselves (when an admin opts in) are
+ * stored by {@link LeaseWiseLlmClient#setCredentials} directly in a dedicated
+ * {@link GenaiCore.Llm.Bedrock.Auth} secret record (named `leasewise-default`)
+ * — never on this type — so this Config only needs a non-secret flag and the
+ * chosen model id. Credentials are entered through a secure Admin page field
+ * and never pass through chat.
+ */
+type LeaseWiseLlmConfig mixes Config, Singleton {
+  /** Bedrock model id to use when {@link #credentialsConfigured} is true, e.g. "us.anthropic.claude-3-5-haiku-20241022-v1:0". */
+  modelId: string
+
+  /**
+   * True once an admin has opted in via {@link LeaseWiseLlmClient#setCredentials}
+   * and stored their own AWS Bedrock credentials. False (the default) means
+   * every call uses the platform's `default-completions` client instead —
+   * this is a fully working, zero-setup default, not a "disabled" state.
+   */
+  credentialsConfigured: boolean
+
+  /** Safe to expose to the UI: true if an admin-supplied AWS Bedrock override is active. */
+  isConfigured: function(): boolean js
+}

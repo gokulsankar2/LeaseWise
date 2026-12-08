@@ -1,0 +1,15 @@
+/**
+ * LeaseClauseSplitter — segments extracted lease text into numbered clauses,
+ * preserving section identifiers and page anchors for the document viewer.
+ *
+ * Recognizes markdown bold section markers (`**§3. Title**`), plain `§N`
+ * markers, `Section N` / `ARTICLE N` headings, and top-level numbered
+ * paragraph headings (`1. RENT. ...`). Falls back to blank-line-separated
+ * paragraphs when no heading pattern is detected anywhere in the document —
+ * a reasonable heuristic for a triage tool, not a guaranteed-correct legal
+ * document parser.
+ */
+type LeaseClauseSplitter {
+  /** Splits `fullText` (as produced by {@link LeaseDocTextExtractor}) into ordered clause spans. */
+  split: function(fullText: !string): [LeaseClauseSplitter.ClauseSpan] js
+}

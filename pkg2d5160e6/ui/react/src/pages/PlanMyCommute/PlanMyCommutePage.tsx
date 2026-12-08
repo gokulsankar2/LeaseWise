@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import {
-  MapPin, Clock, CheckCircle, XCircle, AlertTriangle, Calendar, Loader2, Download,
+  MapPin, Clock, CheckCircle, XCircle, AlertTriangle, Calendar, Loader2, Download, ArrowRight,
 } from 'lucide-react';
 import { c3Call } from '@/c3Action';
 import { useErrorBoundary } from '@/components/ErrorBoundary/ErrorBoundaryContext';
@@ -216,7 +216,7 @@ export function PlanMyCommutePage() {
                     <div className="space-y-2">
                       {tightTransfers.map((t, i) => (
                         <div key={i} className="rounded-sm border border-[var(--c3-style-basic-border-warning)] bg-[var(--c3-style-basic-bg-warning-subtle)] px-3 py-2 text-sm">
-                          <strong>{DAY_LABELS[t.day]}:</strong> {t.fromCourse} → {t.toCourse} has only{' '}
+                          <strong>{DAY_LABELS[t.day]}:</strong> {t.fromCourse} <ArrowRight className="size-3 inline" /> {t.toCourse} has only{' '}
                           {t.availableMinutes} min, but transfer takes ~{t.estimatedTransitMinutes} min
                           — estimated <strong>{t.missRatePct}%</strong> miss rate.{' '}
                           <DataTierBadge tier={t.dataTier} />

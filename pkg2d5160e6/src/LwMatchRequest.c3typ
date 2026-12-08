@@ -29,6 +29,13 @@ entity type LwMatchRequest {
   /** Datetime the request was submitted. */
   requestedAt: !datetime
 
+  /**
+   * Set only when zero listings passed the hard filters: names the most
+   * restrictive filter and how to relax it, per the master prompt's "say
+   * which filter is most restrictive" rule. Null when results exist.
+   */
+  noResultsSuggestion: string
+
   /** Results for this request. */
   results: [LwMatchResult](matchRequest)
 }

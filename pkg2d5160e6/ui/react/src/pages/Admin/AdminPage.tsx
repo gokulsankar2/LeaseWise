@@ -1,8 +1,9 @@
 import { useState, useEffect, useCallback } from 'react';
-import { Database, Shield, Activity, BookOpen, CheckCircle, AlertTriangle, XCircle, MapPin, Key, Loader2 } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { Database, Shield, Activity, BookOpen, CheckCircle, AlertTriangle, XCircle, MapPin, Key, Loader2, Brain, CircleAlert, FileWarning, Gauge, ArrowRight } from 'lucide-react';
 import { c3Call } from '@/c3Action';
 import { useErrorBoundary } from '@/components/ErrorBoundary/ErrorBoundaryContext';
-import type { LeaseRule, FetchResult } from '@/Interfaces';
+import type { LeaseRule, FetchResult, AgentUsageSummary, AgentUsageByType } from '@/Interfaces';
 
 interface DataSourceStatus {
   name: string;
@@ -27,7 +28,7 @@ const STATIC_DATA_SOURCES: DataSourceStatus[] = [
     name: 'U.S. Census Geocoder',
     status: 'OK',
     latency: 'free, no key',
-    sampleRecord: 'Verified: 530 S State St → 42.275, -83.741 (matches seed within 5m)',
+    sampleRecord: 'Verified: 530 S State St -> 42.275, -83.741 (matches seed within 5m)',
     nextAction: 'No action required (free, no key)',
   },
   {
@@ -68,11 +69,31 @@ interface BackfillResult {
   flaggedBuildingsJson: string;
 }
 
+interface LeaseEvalCaseResult {
+  caseId: string;
+  expectedLabel: string;
+  actualLabel: string;
+  passed: boolean;
+  expectedRuleIds: string[];
+  actualRuleIds: string[];
+  hallucinatedCitations: string[];
+}
+
+interface LeaseEvalSummary {
+  totalCases: number;
+  passedCases: number;
+  accuracy: number;
+  hallucinatedCitationCount: number;
+  redPrecision: number | null;
+  redRecall: number | null;
+  caseResultsJson: string;
+}
+
 export function AdminPage() {
   const { reportError } = useErrorBoundary();
   const [rules, setRules] = useState<LeaseRule[]>([]);
   const [rulesLoading, setRulesLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<'sources' | 'rules' | 'evals'>('sources');
+  const [activeTab, setActiveTab] = useState<'sources' | 'rules' | 'evals' | 'usage'>('sources');
 
   const [routesConfigured, setRoutesConfigured] = useState<boolean | null>(null);
   const [apiKeyInput, setApiKeyInput] = useState('');
@@ -82,10 +103,49 @@ export function AdminPage() {
   const [backfillRunning, setBackfillRunning] = useState(false);
   const [backfillResult, setBackfillResult] = useState<BackfillResult | null>(null);
 
+  const [bedrockConfigured, setBedrockConfigured] = useState<boolean | null>(null);
+  const [awsAccessKeyId, setAwsAccessKeyId] = useState('');
+  const [awsSecretKey, setAwsSecretKey] = useState('');
+  const [awsRegion, setAwsRegion] = useState('us-east-1');
+  const [savingBedrock, setSavingBedrock] = useState(false);
+  const [bedrockMessage, setBedrockMessage] = useState<string | null>(null);
+
+  const [leaseEvalRunning, setLeaseEvalRunning] = useState(false);
+  const [leaseEvalSummary, setLeaseEvalSummary] = useState<LeaseEvalSummary | null>(null);
+
+  const [usageLoading, setUsageLoading] = useState(true);
+  const [usage24h, setUsage24h] = useState<AgentUsageSummary | null>(null);
+  const [usageAllTime, setUsageAllTime] = useState<AgentUsageSummary | null>(null);
+
+  const refreshUsage = useCallback(async () => {
+    setUsageLoading(true);
+    try {
+      const [last24h, allTime]: [AgentUsageSummary, AgentUsageSummary] = await Promise.all([
+        c3Call('LwAgentRun', 'usageSummary', null, [24]),
+        c3Call('LwAgentRun', 'usageSummary', null, [null]),
+      ]);
+      setUsage24h(last24h);
+      setUsageAllTime(allTime);
+    } catch (err) {
+      reportError(err as Error);
+    } finally {
+      setUsageLoading(false);
+    }
+  }, [reportError]);
+
   const refreshRoutesStatus = useCallback(async () => {
     try {
       const configured: boolean = await c3Call('GoogleRoutesConfig', 'isConfigured', null, []);
       setRoutesConfigured(configured);
+    } catch (err) {
+      reportError(err as Error);
+    }
+  }, [reportError]);
+
+  const refreshBedrockStatus = useCallback(async () => {
+    try {
+      const configured: boolean = await c3Call('LeaseWiseLlmConfig', 'isConfigured', null, []);
+      setBedrockConfigured(configured);
     } catch (err) {
       reportError(err as Error);
     }
@@ -113,8 +173,10 @@ export function AdminPage() {
     };
     fetchRules();
     refreshRoutesStatus();
+    refreshBedrockStatus();
+    refreshUsage();
     return () => { cancelled = true; };
-  }, [reportError, refreshRoutesStatus]);
+  }, [reportError, refreshRoutesStatus, refreshBedrockStatus, refreshUsage]);
 
   const handleSaveKey = async () => {
     if (!apiKeyInput.trim()) {
@@ -161,6 +223,54 @@ export function AdminPage() {
     }
   };
 
+  const handleSaveBedrock = async () => {
+    if (!awsAccessKeyId.trim() || !awsSecretKey.trim() || !awsRegion.trim()) {
+      setBedrockMessage('Access key, secret key, and region are all required.');
+      return;
+    }
+    setSavingBedrock(true);
+    setBedrockMessage(null);
+    try {
+      await c3Call('LeaseWiseLlmClient', 'setCredentials', null, [
+        awsAccessKeyId.trim(), awsSecretKey.trim(), awsRegion.trim(), null,
+      ]);
+      setAwsAccessKeyId('');
+      setAwsSecretKey('');
+      setBedrockMessage('Connected. Lease classification and Lease Chat now route through your AWS Bedrock account.');
+      await refreshBedrockStatus();
+    } catch (err) {
+      reportError(err as Error);
+    } finally {
+      setSavingBedrock(false);
+    }
+  };
+
+  const handleClearBedrock = async () => {
+    setSavingBedrock(true);
+    setBedrockMessage(null);
+    try {
+      await c3Call('LeaseWiseLlmClient', 'clearCredentials', null, []);
+      setBedrockMessage('AWS Bedrock override removed. Falling back to the platform default completion client.');
+      await refreshBedrockStatus();
+    } catch (err) {
+      reportError(err as Error);
+    } finally {
+      setSavingBedrock(false);
+    }
+  };
+
+  const handleRunLeaseEval = async () => {
+    setLeaseEvalRunning(true);
+    try {
+      const result: LeaseEvalSummary = await c3Call('LeaseEvalRunner', 'runLeaseEvalCases', null, []);
+      setLeaseEvalSummary(result);
+    } catch (err) {
+      reportError(err as Error);
+    } finally {
+      setLeaseEvalRunning(false);
+    }
+  };
+
   const dataSources: DataSourceStatus[] = [
     ...STATIC_DATA_SOURCES.slice(0, 4),
     {
@@ -171,6 +281,17 @@ export function AdminPage() {
       nextAction: routesConfigured
         ? 'Connected — commute estimates use live tier'
         : 'Paste your API key in the card below (never through chat)',
+    },
+    {
+      name: 'Lease Agent LLM (clause classification + Lease Chat)',
+      status: 'OK',
+      latency: bedrockConfigured ? 'connected (custom AWS account)' : 'connected (platform default)',
+      sampleRecord: bedrockConfigured
+        ? 'Routing through your own AWS Bedrock account'
+        : "Routing through the platform's default-completions client — no setup needed",
+      nextAction: bedrockConfigured
+        ? 'Using your custom AWS Bedrock override'
+        : 'Already working out of the box. Optionally bring your own AWS Bedrock account in the card below.',
     },
     ...STATIC_DATA_SOURCES.slice(4),
   ];
@@ -192,6 +313,7 @@ export function AdminPage() {
             { id: 'sources', label: 'Data Sources', icon: Database },
             { id: 'rules', label: 'Rule Library', icon: BookOpen },
             { id: 'evals', label: 'Eval Results', icon: Activity },
+            { id: 'usage', label: 'Token Usage', icon: Gauge },
           ] as const).map(({ id, label, icon: Icon }) => (
             <button
               key={id}
@@ -227,6 +349,97 @@ export function AdminPage() {
                 API keys are stored in the platform secret store. Never enter keys in chat — use
                 the secure fields below, which send the value directly to the backend.
               </p>
+            </div>
+
+            {/* Optional: bring your own AWS Bedrock model (advanced) */}
+            <div className="mt-6 rounded-sm border border-border bg-card p-4">
+              <div className="flex items-center gap-2 mb-2">
+                <Brain className="size-4 text-primary" />
+                <h3 className="text-sm font-semibold text-foreground">Optional: bring your own AWS Bedrock model (advanced)</h3>
+                {bedrockConfigured !== null && (
+                  <span className={`text-xs font-medium px-1.5 py-0.5 rounded-xs border ${
+                    bedrockConfigured
+                      ? 'bg-[var(--c3-style-basic-bg-success-subtle)] text-[var(--c3-style-basic-fg-success)] border-[var(--c3-style-basic-border-success)]'
+                      : 'bg-muted text-muted-foreground border-border'
+                  }`}>
+                    {bedrockConfigured ? 'Using your AWS account' : 'Using platform default'}
+                  </span>
+                )}
+              </div>
+              <p className="text-xs text-muted-foreground mb-3">
+                Lease clause classification and Lease Chat already work out of the box via the
+                platform's built-in LLM — no setup required. Only fill this in if you want to
+                route those calls through your own AWS Bedrock account instead (e.g. for a
+                different model or your own usage billing). Credentials are sent directly to the
+                C3 secret store — never through chat or stored in code.
+              </p>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
+                <div>
+                  <label htmlFor="aws-access-key" className="text-xs font-medium text-muted-foreground block mb-1">
+                    Access key ID
+                  </label>
+                  <input
+                    id="aws-access-key"
+                    type="password"
+                    value={awsAccessKeyId}
+                    onChange={(e) => setAwsAccessKeyId(e.target.value)}
+                    placeholder="AKIA..."
+                    className="w-full rounded-xs border border-input bg-background text-foreground text-sm px-2 py-1.5"
+                    autoComplete="off"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="aws-secret-key" className="text-xs font-medium text-muted-foreground block mb-1">
+                    Secret access key
+                  </label>
+                  <input
+                    id="aws-secret-key"
+                    type="password"
+                    value={awsSecretKey}
+                    onChange={(e) => setAwsSecretKey(e.target.value)}
+                    placeholder="••••••••"
+                    className="w-full rounded-xs border border-input bg-background text-foreground text-sm px-2 py-1.5"
+                    autoComplete="off"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="aws-region" className="text-xs font-medium text-muted-foreground block mb-1">
+                    Region
+                  </label>
+                  <input
+                    id="aws-region"
+                    type="text"
+                    value={awsRegion}
+                    onChange={(e) => setAwsRegion(e.target.value)}
+                    placeholder="us-east-1"
+                    className="w-full rounded-xs border border-input bg-background text-foreground text-sm px-2 py-1.5"
+                  />
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleSaveBedrock}
+                  disabled={savingBedrock}
+                  className="px-3 py-1.5 rounded-xs bg-primary text-primary-foreground text-sm font-medium hover:opacity-90 disabled:opacity-50 flex items-center gap-1.5"
+                >
+                  {savingBedrock && <Loader2 className="size-3.5 animate-spin" />}
+                  Save credentials
+                </button>
+                {bedrockConfigured && (
+                  <button
+                    type="button"
+                    onClick={handleClearBedrock}
+                    disabled={savingBedrock}
+                    className="px-3 py-1.5 rounded-xs border border-border text-foreground text-sm font-medium hover:bg-muted disabled:opacity-50"
+                  >
+                    Disconnect
+                  </button>
+                )}
+              </div>
+              {bedrockMessage && (
+                <p className="text-xs text-muted-foreground mt-2">{bedrockMessage}</p>
+              )}
             </div>
 
             {/* Connect Google Routes card */}
@@ -380,8 +593,183 @@ export function AdminPage() {
                 with no API keys configured.
               </p>
             </div>
+
+            <div className="rounded-sm border border-border bg-card p-4">
+              <div className="flex items-center justify-between mb-2">
+                <h3 className="text-sm font-semibold text-foreground">
+                  Lease Classification Eval (Phase 3)
+                </h3>
+                <button
+                  type="button"
+                  onClick={handleRunLeaseEval}
+                  disabled={leaseEvalRunning}
+                  className="px-3 py-1.5 rounded-xs bg-primary text-primary-foreground text-sm font-medium hover:opacity-90 disabled:opacity-50 flex items-center gap-1.5"
+                >
+                  {leaseEvalRunning && <Loader2 className="size-3.5 animate-spin" />}
+                  Run 25 eval cases
+                </button>
+              </div>
+              <p className="text-xs text-muted-foreground mb-3">
+                Runs <code>data/eval/lease_eval_cases.json</code> through the real retrieval +
+                LLM-judge pipeline. Gate: ≥90% accuracy, 0 hallucinated citations. Works out of
+                the box via the platform's default LLM — no setup needed.
+              </p>
+              {leaseEvalSummary && (
+                <div>
+                  <div className="grid grid-cols-4 gap-2 mb-3">
+                    <StatTile
+                      label="Accuracy"
+                      value={`${(leaseEvalSummary.accuracy * 100).toFixed(0)}%`}
+                      good={leaseEvalSummary.accuracy >= 0.9}
+                    />
+                    <StatTile
+                      label="Passed"
+                      value={`${leaseEvalSummary.passedCases}/${leaseEvalSummary.totalCases}`}
+                      good={leaseEvalSummary.accuracy >= 0.9}
+                    />
+                    <StatTile
+                      label="Hallucinated citations"
+                      value={`${leaseEvalSummary.hallucinatedCitationCount}`}
+                      good={leaseEvalSummary.hallucinatedCitationCount === 0}
+                    />
+                    <StatTile
+                      label="Red recall"
+                      value={leaseEvalSummary.redRecall != null ? `${(leaseEvalSummary.redRecall * 100).toFixed(0)}%` : 'n/a'}
+                      good={leaseEvalSummary.redRecall == null || leaseEvalSummary.redRecall >= 0.8}
+                    />
+                  </div>
+                  <div className={`flex items-center gap-2 rounded-sm border px-3 py-2 text-sm mb-3 ${
+                    leaseEvalSummary.accuracy >= 0.9 && leaseEvalSummary.hallucinatedCitationCount === 0
+                      ? 'border-[var(--c3-style-basic-border-success)] bg-[var(--c3-style-basic-bg-success-subtle)] text-[var(--c3-style-basic-fg-success)]'
+                      : 'border-[var(--c3-style-basic-border-danger)] bg-[var(--c3-style-basic-bg-danger-subtle)] text-[var(--c3-style-basic-fg-danger)]'
+                  }`}>
+                    {leaseEvalSummary.accuracy >= 0.9 && leaseEvalSummary.hallucinatedCitationCount === 0
+                      ? <><CheckCircle className="size-4 shrink-0" /> Deploy gate PASSES</>
+                      : <><XCircle className="size-4 shrink-0" /> Deploy gate FAILS — accuracy must be ≥90% with 0 hallucinated citations</>}
+                  </div>
+                  <details>
+                    <summary className="text-xs text-muted-foreground cursor-pointer">Per-case results</summary>
+                    <div className="mt-2 space-y-1">
+                      {(JSON.parse(leaseEvalSummary.caseResultsJson) as LeaseEvalCaseResult[]).map((c) => (
+                        <div
+                          key={c.caseId}
+                          className={`text-xs rounded-xs px-2 py-1 flex items-center gap-2 ${
+                            c.passed ? 'bg-muted' : 'bg-[var(--c3-style-basic-bg-danger-subtle)]'
+                          }`}
+                        >
+                          {c.passed ? (
+                            <CheckCircle className="size-3 text-[var(--c3-style-basic-fg-success)] shrink-0" />
+                          ) : (
+                            <XCircle className="size-3 text-[var(--c3-style-basic-fg-danger)] shrink-0" />
+                          )}
+                          <span className="font-mono">{c.caseId}</span>
+                          <span className="text-muted-foreground">expected: {c.expectedLabel}</span>
+                          <span className="text-muted-foreground">actual: {c.actualLabel}</span>
+                          {c.hallucinatedCitations.length > 0 && (
+                            <span className="text-[var(--c3-style-basic-fg-danger)]">
+                              hallucinated: {c.hallucinatedCitations.join(', ')}
+                            </span>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </details>
+                </div>
+              )}
+            </div>
           </div>
         )}
+
+        {activeTab === 'usage' && (
+          <div>
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-sm font-semibold text-foreground">Token Usage &amp; Guardrails</h2>
+              <button
+                type="button"
+                onClick={refreshUsage}
+                disabled={usageLoading}
+                className="px-3 py-1.5 rounded-xs border border-border text-foreground text-sm font-medium hover:bg-muted disabled:opacity-50 flex items-center gap-1.5"
+              >
+                {usageLoading && <Loader2 className="size-3.5 animate-spin" />}
+                Refresh
+              </button>
+            </div>
+            <div className="rounded-sm border border-[var(--c3-style-basic-border-accent)] bg-[var(--c3-style-basic-bg-accent-subtle)] px-4 py-3 mb-4">
+              <p className="text-sm text-foreground">
+                Every call to the Router, Housing Match, Lease Chat, and Lease Review agents is
+                checked against a per-student daily quota and an input-length cap (see{' '}
+                <code>UsageGuard</code>) before any LLM call runs, and its real token usage is
+                logged here on <code>LwAgentRun.tokenCount</code> — so a runaway script or an
+                oversized upload shows up as a number below, not a surprise bill.
+              </p>
+            </div>
+            {usageLoading && !usage24h ? (
+              <div className="text-center py-8 text-muted-foreground">Loading usage…</div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <UsageSummaryCard title="Last 24 hours" summary={usage24h} />
+                <UsageSummaryCard title="All time" summary={usageAllTime} />
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function UsageSummaryCard({ title, summary }: { title: string; summary: AgentUsageSummary | null }) {
+  const byAgentType: AgentUsageByType[] = summary?.byAgentTypeJson ? JSON.parse(summary.byAgentTypeJson) : [];
+  return (
+    <div className="rounded-sm border border-border bg-card p-4">
+      <h3 className="text-sm font-semibold text-foreground mb-3">{title}</h3>
+      {!summary ? (
+        <p className="text-sm text-muted-foreground">No data yet.</p>
+      ) : (
+        <>
+          <div className="grid grid-cols-3 gap-2 mb-3">
+            <StatTile label="Agent runs" value={`${summary.totalRuns}`} good />
+            <StatTile label="Total tokens" value={summary.totalTokens.toLocaleString()} good />
+            <StatTile
+              label="Quota rejections"
+              value={`${summary.quotaRejections}`}
+              good={summary.quotaRejections === 0}
+            />
+          </div>
+          {byAgentType.length === 0 ? (
+            <p className="text-xs text-muted-foreground">No agent activity in this window.</p>
+          ) : (
+            <table className="w-full text-xs">
+              <thead>
+                <tr className="text-left text-muted-foreground border-b border-border">
+                  <th className="py-1 pr-2 font-medium">Agent</th>
+                  <th className="py-1 pr-2 font-medium text-right">Runs</th>
+                  <th className="py-1 pr-2 font-medium text-right">Tokens</th>
+                </tr>
+              </thead>
+              <tbody>
+                {byAgentType.map((row) => (
+                  <tr key={row.agentType} className="border-b border-border/50 last:border-0">
+                    <td className="py-1 pr-2 font-mono text-foreground">{row.agentType}</td>
+                    <td className="py-1 pr-2 text-right text-muted-foreground">{row.runCount}</td>
+                    <td className="py-1 pr-2 text-right text-foreground">{row.tokenCount.toLocaleString()}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
+function StatTile({ label, value, good }: { label: string; value: string; good: boolean }) {
+  return (
+    <div className="rounded-sm border border-border bg-muted p-2">
+      <div className="text-xs text-muted-foreground">{label}</div>
+      <div className={`text-lg font-bold ${good ? 'text-[var(--c3-style-basic-fg-success)]' : 'text-[var(--c3-style-basic-fg-danger)]'}`}>
+        {value}
       </div>
     </div>
   );
@@ -426,20 +814,27 @@ function DataSourceRow({ source }: { source: DataSourceStatus }) {
       {source.sampleRecord && (
         <p className="text-xs text-muted-foreground mt-1 ml-6">{source.sampleRecord}</p>
       )}
-      <p className="text-xs text-muted-foreground mt-1 ml-6">
-        → {source.nextAction}
+      <p className="text-xs text-muted-foreground mt-1 ml-6 flex items-center gap-1">
+        <ArrowRight className="size-3 shrink-0" /> {source.nextAction}
       </p>
     </div>
   );
 }
 
 function SeverityBadge({ severity }: { severity: string }) {
-  const map: Record<string, string> = {
-    red: '🔴 Unenforceable',
-    yellow: '🟡 Advisory',
-    missing: '⚠️ Missing',
+  const cfg: Record<string, { icon: ReactNode; label: string; fg: string }> = {
+    red: { icon: <CircleAlert className="size-3.5" />, label: 'Unenforceable', fg: 'text-[var(--c3-style-basic-fg-danger)]' },
+    yellow: { icon: <AlertTriangle className="size-3.5" />, label: 'Advisory', fg: 'text-[var(--c3-style-basic-fg-warning)]' },
+    missing: { icon: <FileWarning className="size-3.5" />, label: 'Missing', fg: 'text-muted-foreground' },
   };
-  return <span className="text-sm">{map[severity] ?? severity}</span>;
+  const entry = cfg[severity];
+  if (!entry) return <span className="text-sm text-muted-foreground">{severity}</span>;
+  return (
+    <span className={`inline-flex items-center gap-1.5 text-sm font-medium ${entry.fg}`}>
+      {entry.icon}
+      {entry.label}
+    </span>
+  );
 }
 
 function VerificationStatus({ status }: { status?: string }) {

@@ -1,0 +1,23 @@
+/**
+ * LwAgentRun.UsageSummary — aggregate token/run counts across every logged
+ * {@link LwAgentRun}, for the Admin page's usage dashboard. `byAgentTypeJson`
+ * is a JSON array of `{agentType, runCount, tokenCount}`, one entry per
+ * distinct {@link LwAgentRun#agentType} seen (router, match, lease_chat,
+ * lease_review, commute).
+ */
+type LwAgentRun.UsageSummary {
+  /** Hours the summary covers (null = all time). */
+  windowHours: int
+
+  /** Total {@link LwAgentRun} rows in the window (capped at the method's read limit — see {@link LwAgentRun#usageSummary}). */
+  totalRuns: int
+
+  /** Total {@link LwAgentRun#tokenCount} summed across those rows. */
+  totalTokens: int
+
+  /** Rows whose quota check failed before any LLM call (0 cost, but worth seeing if a student is hitting limits). */
+  quotaRejections: int
+
+  /** JSON array of `{agentType, runCount, tokenCount}`. */
+  byAgentTypeJson: !string
+}

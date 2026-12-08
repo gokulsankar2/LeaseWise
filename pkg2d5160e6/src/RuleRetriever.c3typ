@@ -1,0 +1,14 @@
+/**
+ * RuleRetriever — shortlists candidate {@link LeaseRule} ids for a clause by
+ * scoring each rule's `match_hints` keyword overlap against the clause text.
+ *
+ * This is the "retrieval" half of the master prompt's "retrieval plus an LLM
+ * judge" pipeline: with only ~30 rules in the library, keyword overlap is
+ * enough to shortlist candidates without a separate embedding model or
+ * vector store. The LLM judge in {@link LeaseClauseClassifier} still makes
+ * the final call and is restricted to rule IDs from this shortlist.
+ */
+type RuleRetriever {
+  /** Returns up to `topK` (default 8) rule IDs whose match_hints appear in `clauseText`, ranked by hit count. */
+  retrieveCandidates: function(clauseText: !string, topK: int): [string] js
+}

@@ -1,0 +1,43 @@
+/**
+ * LeaseWiseLlmClient — the single entry point for every LLM call the Lease
+ * Agent makes (clause classification and Lease Chat).
+ *
+ * By default, {@link #complete} routes through the platform's
+ * already-provisioned `default-completions` {@link GenaiCore.Llm.Completion.Client}
+ * — working out of the box, no AWS account or admin action required.
+ *
+ * {@link #setCredentials} is an optional, advanced override: it lets an admin
+ * opt into routing through their own AWS Bedrock account instead. It is
+ * called only from the Admin page's secure AWS credential fields — the key
+ * material never passes through chat. It stores the credentials in a
+ * dedicated {@link GenaiCore.Llm.Bedrock.Auth} secret record named
+ * `leasewise-default`, then flips {@link LeaseWiseLlmConfig#credentialsConfigured}.
+ */
+type LeaseWiseLlmClient {
+  /** The fixed name of the {@link GenaiCore.Llm.Bedrock.Auth} secret record this app owns. */
+  BEDROCK_AUTH_NAME: const string = "leasewise-default"
+
+  /**
+   * Optional advanced override: stores AWS Bedrock credentials (access key,
+   * secret key, region) and the chosen model id, and switches
+   * {@link #complete} to route through them instead of the platform
+   * default. Called only from the Admin page's secure input fields.
+   */
+  @action(group+='write')
+  setCredentials: function(accessKeyId: !string, secretKey: !string, region: !string, modelId: string): boolean py
+
+  /** Reverts to the platform default completion client (used by the Admin page's "Disconnect" action). */
+  @action(group+='write')
+  clearCredentials: function(): boolean py
+
+  /**
+   * Runs a single chat completion. Uses the platform's `default-completions`
+   * client unless an admin has opted into their own AWS Bedrock account via
+   * {@link #setCredentials}. Returns the model's raw text response plus the
+   * call's token usage — every caller logs {@link LeaseWiseLlmClient.CompletionResult#totalTokens}
+   * on its {@link LwAgentRun#tokenCount} so actual spend is visible (see
+   * {@link UsageGuard}). The caller parses JSON out of `.text` when a
+   * structured response was requested in the prompt.
+   */
+  complete: function(systemPrompt: !string, userPrompt: !string, maxTokens: int): LeaseWiseLlmClient.CompletionResult py
+}

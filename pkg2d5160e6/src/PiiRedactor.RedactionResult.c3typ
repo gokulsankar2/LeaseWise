@@ -1,0 +1,20 @@
+/**
+ * PiiRedactor.RedactionResult — the output of {@link PiiRedactor#redact}: the
+ * text with every detected PII span replaced by `[REDACTED]`, plus a
+ * machine-readable list of what was found so the Admin/upload UI can show a
+ * redaction preview before any text reaches an LLM.
+ */
+type PiiRedactor.RedactionResult {
+  /** The input text with every detected PII span replaced by `[REDACTED:<category>]`. */
+  redactedText: !string
+
+  /**
+   * JSON array of redaction spans found in the ORIGINAL (pre-redaction) text:
+   * `[{start, end, category}]`. Categories: email, phone, ssn, account_number,
+   * signature, unit_number, name.
+   */
+  redactionSpansJson: !string
+
+  /** Total number of spans redacted. */
+  totalRedactions: !int
+}

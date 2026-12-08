@@ -47,6 +47,12 @@
     "allow:GoogleRoutesConfig:write:",
     "allow:GeocodingService:read:",
     "allow:GeocodingService:write:",
-    "allow:CommuteCalculator:write:"
+    "allow:CommuteCalculator:write:",
+    "allow:LeaseWiseLlmConfig:read:",
+    "allow:LeaseWiseLlmConfig:write:",
+    "allow:LeaseWiseLlmClient:write:",
+    "allow:LeaseDocumentProcessor:write:",
+    "allow:LeaseChat:read:",
+    "allow:LeaseEvalRunner:read:"
   ]
 }

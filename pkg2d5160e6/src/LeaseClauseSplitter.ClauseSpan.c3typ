@@ -1,0 +1,18 @@
+/**
+ * LeaseClauseSplitter.ClauseSpan — one segmented clause with its section
+ * identifier (when detected) and page anchor, ready to become a
+ * {@link LeaseClause} record.
+ */
+type LeaseClauseSplitter.ClauseSpan {
+  /** Section identifier extracted from the heading, e.g. "§3" or "Section 12" (null if no heading detected). */
+  sectionId: string
+
+  /** The clause's text, including its heading line. */
+  clauseText: !string
+
+  /** Page number this clause begins on, from the extractor's `[PAGE n]` markers (null if unknown). */
+  pageNumber: int
+
+  /** 1-based ordinal position within the document. */
+  clauseOrdinal: !int
+}

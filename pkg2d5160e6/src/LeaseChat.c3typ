@@ -1,0 +1,22 @@
+/**
+ * LeaseChat — Q&A grounded only in one lease's clauses and the rule library,
+ * per the Lease Chat agent system prompt in `03_AGENT_SYSTEM_PROMPTS.md`.
+ *
+ * Every answer is expected to quote clause section refs or rule citations;
+ * {@link #ask} validates every returned citation against this document's
+ * real clauses and the real rule library, dropping anything invented.
+ * Refuses to act as a lawyer and flags `escalate_to_sls` whenever the answer
+ * touches a `likely_unenforceable` finding, so the UI can show the U-M
+ * Student Legal Services link.
+ *
+ * {@link #ask} is guarded by {@link UsageGuard}: it rejects a `question`
+ * longer than {@link UsageGuard#MAX_QUESTION_CHARS} and a student who has
+ * already made {@link UsageGuard#MAX_LEASE_CHAT_PER_DAY} calls in the last
+ * 24h, both BEFORE any LLM call, and logs real token usage on the resulting
+ * {@link LwAgentRun#tokenCount}.
+ */
+type LeaseChat {
+  /** Answers `question` grounded in `documentId`'s clauses and the rule library. */
+  @action(group+='read')
+  ask: function(documentId: !string, question: !string): LeaseChatAnswer js
+}

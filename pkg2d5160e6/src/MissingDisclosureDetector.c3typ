@@ -1,0 +1,12 @@
+/**
+ * MissingDisclosureDetector — checks the whole lease's text against every
+ * `required_disclosure` {@link LeaseRule} and reports which ones appear to
+ * be absent (none of the rule's `match_hints` found anywhere in the
+ * document). Used to produce the "⚠️ Missing required item" findings
+ * described in the master prompt (Truth in Renting Act notice,
+ * security-deposit notices, move-in checklist, etc.).
+ */
+type MissingDisclosureDetector {
+  /** Returns the rule IDs of required disclosures that appear to be missing from `fullRedactedText`. */
+  detectMissing: function(fullRedactedText: !string): [string] js
+}

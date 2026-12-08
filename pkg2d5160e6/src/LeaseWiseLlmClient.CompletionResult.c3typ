@@ -1,0 +1,12 @@
+/**
+ * LeaseWiseLlmClient.CompletionResult — the text and token usage from one
+ * {@link LeaseWiseLlmClient#complete} call, so every caller can log real
+ * spend on its {@link LwAgentRun#tokenCount} instead of leaving it unset.
+ */
+type LeaseWiseLlmClient.CompletionResult {
+  /** The model's raw text response (callers parse JSON out of this when a structured response was requested). */
+  text: !string
+
+  /** prompt + completion tokens for this one call, read from the provider's `usage.total_tokens`. 0 if the provider did not report usage. */
+  totalTokens: !int
+}

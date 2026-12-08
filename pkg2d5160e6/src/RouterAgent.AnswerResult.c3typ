@@ -1,0 +1,29 @@
+/**
+ * RouterAgent.AnswerResult — flat (entity-free) return payload for
+ * {@link RouterAgent#ask}.
+ */
+type RouterAgent.AnswerResult {
+  /** Classified intent: match, lease, commute, multi_step, account_help, or out_of_scope. */
+  intent: !string
+
+  /**
+   * JSON array of plan steps actually executed, in order:
+   * [{label, status, resultSummary}] where status is "done" or "skipped".
+   * Empty array ("[]") for single-step intents that don't need a visible plan.
+   */
+  planStepsJson: !string
+
+  /** The final natural-language answer shown to the student. */
+  answer: !string
+
+  /**
+   * JSON array of suggested deep links: [{"label": "...", "path": "/housing"}].
+   */
+  deepLinksJson: !string
+
+  /** Id of the {@link LwAgentRun} this call logged, for 👍/👎 feedback wiring. */
+  agentRunId: string
+
+  /** Set when the router needs exactly one more piece of info before it can answer. */
+  clarifyingQuestion: string
+}

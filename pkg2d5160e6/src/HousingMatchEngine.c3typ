@@ -1,0 +1,58 @@
+/**
+ * HousingMatchEngine — Phase 4 Housing Match: turns a natural-language
+ * housing request into structured filters + scoring weights, then ranks
+ * every eligible {@link LwListing} for a {@link LwStudent}.
+ *
+ * {@link #parseNlQuery} is a pure LLM call (via {@link LeaseWiseLlmClient},
+ * reusing the Lease Agent's zero-setup completion client) that returns
+ * structured filters the UI shows as editable chips BEFORE anything is
+ * searched, per the master prompt's Housing Match agent rules.
+ *
+ * {@link #runMatch} applies hard filters, then a weighted score across four
+ * components (cost, commute burden, lease risk, amenity fit) and persists
+ * the ranked listings as a {@link LwMatchRequest} with {@link LwMatchResult}
+ * children, each carrying a per-component breakdown so the UI can render an
+ * "Explain this ranking" panel. Every run is logged as an {@link LwAgentRun}.
+ *
+ * Scoring never uses protected characteristics, demographic proxies, or any
+ * "safety" claims about a neighborhood — only cost, commute, lease risk, and
+ * amenity overlap, matching the master prompt's fairness rule.
+ */
+type HousingMatchEngine {
+  /** Default weights (0-100, normalised to sum to 1.0) when the student has not set any. */
+  DEFAULT_WEIGHTS_JSON: const string = "{\"cost\":40,\"commute\":30,\"leaseRisk\":15,\"amenityFit\":15}"
+
+  /**
+   * Converts a free-text housing request (e.g. "2 bedroom under $1200 with
+   * parking, close to campus") into structured filters via the platform LLM.
+   * Returns ONLY the parsed filters (as JSON) for the UI to show as editable
+   * chips; does not run the search. `studentId` is optional but should
+   * always be passed by real callers — {@link UsageGuard} uses it to reject
+   * a request over {@link UsageGuard#MAX_NL_QUERY_CHARS} or a student who
+   * has already made {@link UsageGuard#MAX_HOUSING_SEARCHES_PER_DAY} calls
+   * (shared with {@link #runMatch}'s `match` {@link LwAgentRun#agentType}
+   * bucket) in the last 24h, both BEFORE the LLM call.
+   */
+  @action(group+='read')
+  parseNlQuery: function(nlQuery: !string, studentId: string): HousingMatchEngine.ParsedQuery js
+
+  /**
+   * Runs the full match: hard-filters every {@link LwListing}, scores the
+   * survivors against `weightsJson` (falls back to {@link #DEFAULT_WEIGHTS_JSON}
+   * if blank), computes/reuses a cached {@link LwCommuteProfile} per listing
+   * via {@link CommuteCalculator}, and persists a new {@link LwMatchRequest}
+   * with ranked {@link LwMatchResult} children (highest `overallScore` first).
+   * Returns the {@link LwMatchRequest} directly (not its results — fetch
+   * {@link LwMatchResult} separately filtered by `matchRequest`, the same
+   * pattern {@link LeaseDocumentProcessor} uses for clauses/findings) so the
+   * full entity graph survives the action-return boundary.
+   */
+  @action(group+='write')
+  runMatch: function(
+    studentId: !string,
+    nlQuery: string,
+    parsedFiltersJson: string,
+    weightsJson: string
+  ): LwMatchRequest js
+}
+

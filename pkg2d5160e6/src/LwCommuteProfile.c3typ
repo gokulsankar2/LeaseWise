@@ -1,0 +1,62 @@
+/**
+ * LwCommuteProfile — cached commute analysis for a (student, listing) pair.
+ *
+ * Computed lazily when a student views a listing or runs a match.  Invalidated
+ * when the student's schedule changes.  The {@link #weeklyCommuteMinutes} and
+ * {@link #semesterCommuteHours} fields are summarised from the full trip-plan
+ * details stored in {@link #tripPlansJson}.
+ */
+entity type LwCommuteProfile {
+  /** Student this profile belongs to. */
+  student: !LwStudent
+
+  /** Listing the commute is computed from. */
+  listing: !LwListing
+
+  /** Schedule used for this computation. */
+  schedule: !LwSchedule
+
+  /** WGS-84 latitude of the home address used. */
+  homeLat: float
+
+  /** WGS-84 longitude of the home address used. */
+  homeLng: float
+
+  /** Total commute minutes per week (p85). */
+  weeklyCommuteMinutes: float
+
+  /** Total commute hours for the full semester. */
+  semesterCommuteHours: float
+
+  /**
+   * JSON blob of per-class-meeting trip plans:
+   * [{meetingId, leaveByTime, routeDescription, dataTier, backupRoute}].
+   */
+  tripPlansJson: string
+
+  /**
+   * JSON blob of go-home gap analyses:
+   * [{day, gapStart, gapEnd, timeAtHomeMinutes, decision, explanation}].
+   */
+  gapAnalysisJson: string
+
+  /**
+   * JSON blob of tight-transfer warnings:
+   * [{fromMeeting, toMeeting, estimatedTransitMin, availableMin, missRatePct}].
+   */
+  tightTransfersJson: string
+
+  /** Data tier used for the majority of estimates: live, historical, scheduled, or fallback. */
+  dataTier: string
+
+  /** Datetime this profile was computed. */
+  computedAt: !datetime
+
+  /**
+   * Generates an `.ics` calendar export with one recurring "Leave now"
+   * reminder event per weekday leave-by time in {@link #tripPlansJson},
+   * repeating weekly from the schedule's term start through its term end.
+   */
+  @action(group+='read')
+  exportIcs: member function(): string js
+}

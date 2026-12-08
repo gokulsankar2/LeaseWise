@@ -1,0 +1,20 @@
+/**
+ * GeocodingService.GeocodeResult — the outcome of a single address lookup
+ * via {@link GeocodingService#geocodeAddress}.
+ */
+type GeocodingService.GeocodeResult {
+  /** WGS-84 latitude, present only when {@link #matched} is true. */
+  lat: float
+
+  /** WGS-84 longitude, present only when {@link #matched} is true. */
+  lng: float
+
+  /** Which geocoder produced this result: census, nominatim, or none. */
+  source: !string
+
+  /** True if a match was found. */
+  matched: !boolean
+
+  /** The matched/normalized address string returned by the geocoder. */
+  matchedAddress: string
+}

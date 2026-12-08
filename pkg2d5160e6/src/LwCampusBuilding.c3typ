@@ -1,0 +1,49 @@
+/**
+ * LwCampusBuilding — a U-M campus building with geocoded location data.
+ *
+ * Loaded from {@literal data/um_buildings.json} as {@code sample_seed} records.
+ * The {@link #coordQuality} field tracks whether coordinates have been
+ * independently geocoded (via Census Geocoder or Nominatim) or are still
+ * approximate.  Any geocoding run that shifts a centroid by > 150 m must set
+ * {@link #coordDeltaMeters} and leave {@link #pendingReview} true until an
+ * admin approves the new coordinates.
+ */
+entity type LwCampusBuilding {
+  /** Short alphanumeric building code, e.g. "DOW", "AH", "GGBL". */
+  buildingCode: !string
+
+  /** Full building name, e.g. "Dow Engineering Building". */
+  buildingName: !string
+
+  /** Street address. */
+  address: string
+
+  /** Campus area: Central, North, Medical, or Other. */
+  campus: string
+
+  /** WGS-84 latitude. */
+  lat: float
+
+  /** WGS-84 longitude. */
+  lng: float
+
+  /**
+   * Quality flag: approximate (from seed file) or geocoded (from Census / Nominatim).
+   */
+  coordQuality: string
+
+  /**
+   * Delta in meters between the seed coordinates and the most recent geocoding result.
+   * Null until geocoding is run.
+   */
+  coordDeltaMeters: float
+
+  /**
+   * True when a geocoding run moved the centroid > 150 m and an admin has not yet
+   * confirmed the new coordinates.
+   */
+  pendingReview: boolean
+
+  /** Provenance label (sample_seed, geocoded). */
+  provenance: !string
+}

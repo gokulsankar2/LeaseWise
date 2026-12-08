@@ -1,0 +1,7 @@
+{
+  "version" : "1.0.0",
+  "declaredDependencies" : {
+    "genaiPlatform" : "8.12"
+  },
+  "resolvedDependencies" : { }
+}

@@ -1,0 +1,141 @@
+// stylelint-disable no-descending-specificity
+// Link — see link.tsx for the prop API.
+// Block: .link
+// Elements: .link__icon (--start / --end)
+// Modifiers: .link--size-{sm,md,lg}
+// Data axes: [data-variant="accent|primary"], [data-underline="subtle|persistant"]
+// Tokens: --c3-style-*. No raw hex.
+// SCSS owns color, per-size gap, the underline, and the state styling
+// (hover/active/focus/disabled); Tailwind in the .tsx owns flex layout,
+// typography, and icon sizing.
+//
+// Underline geometry (read from all 60 variants of Figma set 44950:5445): a
+// bottom-only stroke with strokeAlign OUTSIDE — it sits BELOW the box and never
+// adds height (box = line height: sm 12px, md/lg 16px). Weight per state:
+//   Subtle     → enabled none · hover/active 1px · focus/disable none
+//   Persistant → enabled 1px  · hover/active 2px · focus/disable none
+// (identical across style × size). CSS borders occupy layout space, so the
+// underline is an outset box-shadow `0 <weight> 0 0 <color>`: a zero-spread
+// shadow shifted down by <weight> paints exactly a <weight>-tall strip, the
+// link's width, just below the border box — Figma's OUTSIDE stroke, 0 layout.
+//
+// Two `variant`s (Figma `style` axis) differ in their base text color AND
+// their underline color:
+//   accent  → text fg-accent  (#2563eb); underline border-accent
+//   primary → text fg-primary (#0a0a0a); underline border-neutral (#525252)
+// Both compose the SAME hover/active overlay (primary @ 5% / 10%) on top of the
+// base color (matching Figma basic/bg-hover|pressed), and share the accent
+// focus ring. `--link-fg` / `--link-underline` capture the per-variant base so
+// the state rules below stay variant-agnostic.
+
+.link {
+  // Per-variant base color + underline color (accent is the default).
+  --link-fg: var(--c3-style-basic-fg-accent);
+  --link-underline: var(--c3-style-basic-border-accent);
+
+  // Rendered underline (paint + weight); the state rules below set these.
+  --link-underline-paint: transparent;
+  --link-underline-weight: 0px;
+
+  color: var(--link-fg);
+  box-shadow: 0 var(--link-underline-weight) 0 0 var(--link-underline-paint);
+  cursor: pointer;
+  transition: background-color 120ms ease, box-shadow 120ms ease, color 120ms ease;
+
+  &[data-variant="primary"] {
+    --link-fg: var(--c3-style-basic-fg-primary);
+    --link-underline: var(--c3-style-basic-border-neutral);
+  }
+
+  // Icon ↔ label gap is 4px (--spacing-1) for ALL sizes — Figma set 44950:5445
+  // auto-layout itemSpacing is var(--spacing-1)=4px on sm (44950:5451),
+  // md (44950:5446), and lg (44950:5696) alike.
+  &--size-sm,
+  &--size-md,
+  &--size-lg {
+    gap: var(--c3-style-spacing-4);
+  }
+
+  // Persistant underline: shown at rest (1px) in the variant's base underline color.
+  &[data-underline="persistant"] {
+    --link-underline-paint: var(--link-underline);
+    --link-underline-weight: 1px;
+  }
+
+  // Hover + active darken the text/icon + underline by compositing the hover
+  // overlay ON TOP of the base color (not a background box) — exactly how Figma
+  // layers it. The overlay is primary @ 5% (hover) / 10% (active); its opaque
+  // base is the variant's --link-fg / --link-underline, which also flip in dark
+  // mode, so this matches `basic/bg/hover|pressed` without a box or raw hex.
+  // Icons inherit `color` (lucide currentColor), so they darken too.
+  // Weight: Subtle 1px / Persistant 2px on hover + active (Figma 44950:5461,
+  // 49559:4961, 44950:5551, …).
+  &:hover:not([aria-disabled="true"]) {
+    --link-underline-paint: color-mix(in srgb, var(--c3-style-basic-fg-primary) 5%, var(--link-underline));
+    --link-underline-weight: 1px;
+
+    color: color-mix(in srgb, var(--c3-style-basic-fg-primary) 5%, var(--link-fg));
+  }
+
+  &:active:not([aria-disabled="true"]) {
+    --link-underline-paint: color-mix(in srgb, var(--c3-style-basic-fg-primary) 10%, var(--link-underline));
+    --link-underline-weight: 1px;
+
+    color: color-mix(in srgb, var(--c3-style-basic-fg-primary) 10%, var(--link-fg));
+  }
+
+  &[data-underline="persistant"]:hover:not([aria-disabled="true"]),
+  &[data-underline="persistant"]:active:not([aria-disabled="true"]) {
+    --link-underline-weight: 2px;
+  }
+
+  // Keyboard focus: selected-surface fill + accent ring (no underline), for BOTH
+  // variants. Figma's focus node (44950:5556) has square corners — rounded-none
+  // (0), not 4px — so the fill + ring corners are not rounded. The ring
+  // box-shadow replaces the underline shadow (Figma focus has no underline).
+  &:focus-visible {
+    border-radius: 0;
+    background-color: var(--c3-style-basic-bg-selected);
+    box-shadow: 0 0 0 2px var(--c3-style-shadow-ring-accent);
+  }
+
+  // Disable variants have no underline — Persistant included.
+  &[aria-disabled="true"] {
+    --link-underline-weight: 0px;
+
+    pointer-events: none;
+    opacity: 50%;
+    cursor: not-allowed;
+  }
+
+  // INLINE (size="inherit"): a link inside running text. It takes the font,
+  // size, weight, and line height of the sentence around it, and wraps like
+  // the words beside it. A box-shadow only paints under ONE box, so a wrapped
+  // link can't use it — the inline link draws its underline with
+  // text-decoration instead (same colors and weights as above).
+  &--inline {
+    box-shadow: none;
+    text-decoration-line: underline;
+    text-decoration-color: var(--link-underline-paint);
+    text-decoration-thickness: max(var(--link-underline-weight), 1px);
+    text-underline-offset: 0.2em;
+
+    // Subtle at rest: no underline (transparent paint keeps the line box steady).
+    &:not([data-underline="persistant"]) {
+      text-decoration-color: transparent;
+    }
+
+    &:hover:not([aria-disabled="true"]),
+    &:active:not([aria-disabled="true"]) {
+      text-decoration-color: var(--link-underline-paint);
+    }
+
+    &:focus-visible {
+      text-decoration-color: transparent;
+    }
+
+    &[aria-disabled="true"] {
+      text-decoration-color: transparent;
+    }
+  }
+}

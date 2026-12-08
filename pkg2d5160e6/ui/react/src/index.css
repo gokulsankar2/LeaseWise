@@ -1,0 +1,60 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "./styles/tokens.css";
+@import "./styles/manual-tokens.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+    --font-sans: 'Inter Variable', var(--c3-style-font-family-font-family), system-ui, sans-serif;
+    --font-heading: 'Inter Variable', var(--c3-style-font-family-font-family), system-ui, sans-serif;
+
+    --color-ring: var(--ring);
+    --color-input: var(--input);
+    --color-border: var(--border);
+    --color-destructive: var(--destructive);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-accent: var(--accent);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-muted: var(--muted);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-secondary: var(--secondary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-primary: var(--primary);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-popover: var(--popover);
+    --color-card-foreground: var(--card-foreground);
+    --color-card: var(--card);
+    --color-foreground: var(--foreground);
+    --color-background: var(--background);
+
+    --radius-xs: var(--c3-style-border-radius-2);
+    --radius-sm: var(--c3-style-border-radius-4);
+    --radius-md: var(--c3-style-border-radius-6);
+    --radius-lg: var(--c3-style-border-radius-8);
+    --radius-xl: var(--c3-style-border-radius-12);
+    --radius-2xl: var(--c3-style-border-radius-16);
+    --radius-full: var(--c3-style-border-radius-9999);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  height: 100%;
+}
+
+body {
+  min-height: 100%;
+  margin: 0;
+  font-family: var(--font-sans);
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+#root {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}

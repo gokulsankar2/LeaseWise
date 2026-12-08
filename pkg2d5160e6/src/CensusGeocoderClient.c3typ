@@ -1,0 +1,16 @@
+/**
+ * CensusGeocoderClient — thin REST wrapper over the free U.S. Census Bureau
+ * geocoding API (`geocoding.geo.census.gov`), used as the primary geocoder
+ * for {@link GeocodingService}. No API key is required.
+ */
+type CensusGeocoderClient mixes REST {
+  /**
+   * One-line address lookup. `benchmark` selects the Census geography vintage
+   * (default `Public_AR_Current`).
+   */
+  @rest(uri='geocoder/locations/onelineaddress', method='GET')
+  geocodeOneLine: abstract function(address: !string, benchmark: !string, format: !string): json
+
+  /** Sets the Census Geocoder base URL once; safe to call repeatedly (idempotent). */
+  ensureConfigured: function() js
+}

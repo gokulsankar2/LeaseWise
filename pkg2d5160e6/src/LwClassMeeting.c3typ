@@ -1,0 +1,38 @@
+/**
+ * LwClassMeeting — a single recurring course meeting that belongs to a
+ * {@link LwSchedule}.
+ *
+ * Stores the days-of-week recurrence pattern (comma-separated two-letter codes:
+ * MO, TU, WE, TH, FR), start and end times, and the campus building reference.
+ * The building reference is resolved by fuzzy-matching against
+ * {@link LwCampusBuilding} codes/names; unresolved meetings store the raw
+ * location string in {@link #rawLocation}.
+ */
+entity type LwClassMeeting {
+  /** Parent schedule. */
+  schedule: !LwSchedule
+
+  /** Course code and section, e.g. "EECS 281 LEC". */
+  courseLabel: !string
+
+  /**
+   * Comma-separated day-of-week codes from the iCalendar BYDAY standard:
+   * MO, TU, WE, TH, FR, SA, SU.
+   */
+  daysOfWeek: !string
+
+  /** Wall-clock start time in HH:MM (24-hour, America/Detroit). */
+  startTime: !string
+
+  /** Wall-clock end time in HH:MM (24-hour, America/Detroit). */
+  endTime: !string
+
+  /** Resolved campus building (may be null if unresolved). */
+  building: LwCampusBuilding
+
+  /** Original location string from the source (preserved for unresolved buildings). */
+  rawLocation: string
+
+  /** Room number within the building. */
+  room: string
+}

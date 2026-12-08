@@ -1,0 +1,31 @@
+/**
+ * RoutePlanner.PlanResult — the outcome of a single {@link RoutePlanner#plan}
+ * call: a travel-time estimate between two points, with its data-tier label
+ * and an optional backup route.
+ *
+ * {@link #tier} is always one of `live`, `historical`, `scheduled`, or
+ * `fallback` and must be shown next to any number derived from this result,
+ * per the master prompt's degraded-mode requirement.
+ */
+type RoutePlanner.PlanResult {
+  /** p85 travel-time estimate in minutes for the primary route. */
+  durationMinutes: !float
+
+  /** Straight-line or routed distance in meters, when known. */
+  distanceMeters: float
+
+  /** Data tier: live, historical, scheduled, or fallback. */
+  tier: !string
+
+  /** Human-readable description of the route (e.g. "Walk" or "Bus Route 2"). */
+  routeDescription: string
+
+  /** p85 travel-time estimate in minutes for the backup route, if one was found. */
+  backupDurationMinutes: float
+
+  /** Human-readable description of the backup route. */
+  backupRouteDescription: string
+
+  /** Travel mode used: walk or transit. */
+  mode: string
+}

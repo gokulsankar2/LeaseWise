@@ -1,0 +1,69 @@
+/**
+ * LeaseRule — an entry in the Michigan / Ann Arbor lease-law library.
+ *
+ * Rules are loaded from {@literal data/lease_rules_michigan.json} at ingest
+ * time.  Every {@link LeaseFinding} must cite only rule IDs that exist here;
+ * the classifier is not allowed to invent statute references.
+ *
+ * The {@link #verificationStatus} field tracks whether a human has checked
+ * the rule text against the current statute (required before production launch).
+ * The admin Rule Library editor page lets authorized users update rules and
+ * record the reviewer and date.
+ */
+entity type LeaseRule {
+  /** Stable rule identifier, e.g. "MI-TRA-CONFESSION-OF-JUDGMENT". */
+  ruleId: !string
+
+  /** Short display title. */
+  title: !string
+
+  /**
+   * Rule type: prohibited_clause, required_disclosure, advisory_flag,
+   * deposit_rule, or disclosure_requirement.
+   */
+  ruleType: !string
+
+  /**
+   * Severity if matched: red (likely_unenforceable), yellow (advisory),
+   * or missing (required disclosure absent).
+   */
+  severityIfMatched: !string
+
+  /** Plain-English summary of what the rule prohibits or requires. */
+  summary: !string
+
+  /**
+   * JSON array of match hint strings used for retrieval.
+   */
+  matchHintsJson: string
+
+  /** Legal citation, e.g. "MCL 554.633(1)". */
+  citation: string
+
+  /** URL to the authoritative source text. */
+  sourceUrl: string
+
+  /** Jurisdiction: Michigan or Ann Arbor. */
+  jurisdiction: string
+
+  /**
+   * Verification status: verified, verify_before_launch, or needs_update.
+   * Set to "verified" with the reviewed_on date after a human checks the
+   * rule against the current statute text.
+   */
+  verificationStatus: string
+
+  /** Date this rule was last verified by a human reviewer. */
+  verifiedOn: datetime
+
+  /** Name or email of the person who last verified this rule. */
+  verifiedBy: string
+
+  /**
+   * Library version at which this rule was introduced or last changed.
+   */
+  libraryVersion: string
+
+  /** Provenance label. */
+  provenance: !string
+}

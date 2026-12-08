@@ -1,0 +1,30 @@
+/**
+ * LwArrivalPrediction — a single real-time arrival prediction snapshot
+ * collected by the transit poller.
+ *
+ * Written by the Magic Bus and TheRide GTFS-RT pollers (every 30–60 seconds
+ * during service hours).  Used as input to the hourly aggregation job that
+ * produces {@link LwTravelTimeStat} records.
+ */
+entity type LwArrivalPrediction {
+  /** Stop this prediction was collected for. */
+  stop: !LwTransitStop
+
+  /** Route identifier. */
+  routeId: string
+
+  /** Vehicle identifier (optional). */
+  vehicleId: string
+
+  /** Predicted arrival time. */
+  predictedArrivalAt: !datetime
+
+  /** Actual arrival time (filled in after the fact if available). */
+  actualArrivalAt: datetime
+
+  /** Source: magic_bus or theride_gtfs_rt. */
+  predictionSource: !string
+
+  /** Datetime this snapshot was recorded. */
+  collectedAt: !datetime
+}

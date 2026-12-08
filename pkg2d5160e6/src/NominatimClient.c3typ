@@ -1,0 +1,19 @@
+/**
+ * NominatimClient — thin REST wrapper over the free OpenStreetMap Nominatim
+ * geocoding API, used as the backup geocoder when the Census Geocoder has no
+ * match. Callers must self-limit to 1 request/second per Nominatim's usage
+ * policy; {@link GeocodingService} enforces this.
+ */
+type NominatimClient mixes REST {
+  /** Free-text address search. A descriptive `User-Agent` is required by Nominatim's policy. */
+  @rest(uri='search', method='GET')
+  search: abstract function(
+    @rest(header=true, headerName='User-Agent') userAgent: !string,
+    q: !string,
+    format: !string,
+    limit: int
+  ): json
+
+  /** Sets the Nominatim base URL once; safe to call repeatedly (idempotent). */
+  ensureConfigured: function() js
+}

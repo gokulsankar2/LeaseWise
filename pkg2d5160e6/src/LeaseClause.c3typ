@@ -1,0 +1,32 @@
+/**
+ * LeaseClause — a single numbered or titled section extracted from a
+ * {@link LeaseDocument}.
+ *
+ * Preserves the page and line anchors from the extraction pipeline so the UI
+ * can scroll to and highlight the clause in the document viewer.
+ * Text stored here is the redacted version; the original offset
+ * ({@link #charOffset}) can be used to anchor into the original PDF viewer
+ * when the owner is viewing their own document.
+ */
+entity type LeaseClause {
+  /** Parent document. */
+  leaseDocument: !LeaseDocument
+
+  /** Section identifier extracted from the document, e.g. "§3" or "Section 12". */
+  sectionId: string
+
+  /** Ordinal position within the document (1-based). */
+  clauseOrdinal: !int
+
+  /** Clause text (redacted). */
+  clauseText: !string
+
+  /** Page number where this clause begins (1-based). */
+  pageNumber: int
+
+  /** Line number within the page (1-based, approximate). */
+  lineNumber: int
+
+  /** Character offset from the start of the full document text. */
+  charOffset: int
+}

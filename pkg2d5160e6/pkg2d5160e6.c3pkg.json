@@ -1,0 +1,7 @@
+{
+  "name" : "pkg2d5160e6",
+  "version" : "1.0.0",
+  "dependencies" : {
+    "genaiPlatform" : "8.12"
+  }
+}

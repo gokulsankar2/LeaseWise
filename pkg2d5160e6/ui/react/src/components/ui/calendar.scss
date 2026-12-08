@@ -1,0 +1,179 @@
+// Calendar — see calendar.tsx for prop API.
+// Tokens: --c3-style-*. No raw hex, no palette, no Themes layer.
+
+.calendar {
+  padding: var(--c3-style-spacing-12);
+  border-radius: var(--c3-style-border-radius-6);
+  border: 1px solid var(--c3-style-basic-border-border);
+  background-color: var(--c3-style-basic-bg-overlay);
+
+  // Figma "Shadow/default/lg" (nodes 43561-8360) — generated effect-style token.
+  box-shadow: var(--c3-style-shadow-default-lg);
+
+  &__months {
+    gap: var(--c3-style-spacing-12);
+  }
+
+  &__month {
+    gap: var(--c3-style-spacing-12);
+  }
+
+  &__caption-label--dropdown {
+    gap: var(--c3-style-spacing-4);
+    border-radius: var(--c3-style-border-radius-4);
+  }
+
+  &__dropdowns {
+    gap: var(--c3-style-spacing-6);
+  }
+
+  &__dropdown-root {
+    border-radius: var(--c3-style-border-radius-4);
+  }
+
+  &__week {
+    margin-top: var(--c3-style-spacing-8);
+  }
+
+  &__day {
+    padding: var(--c3-style-spacing-0);
+  }
+
+  &__range-middle {
+    border-radius: var(--c3-style-border-radius-0);
+  }
+
+  &__range-start {
+    border-top-left-radius: var(--c3-style-border-radius-4);
+    border-bottom-left-radius: var(--c3-style-border-radius-4);
+  }
+
+  &__range-end {
+    border-top-right-radius: var(--c3-style-border-radius-4);
+    border-bottom-right-radius: var(--c3-style-border-radius-4);
+  }
+
+  &__caption,
+  &__caption-label {
+    color: var(--c3-style-basic-fg-primary);
+  }
+
+  &__weekday {
+    padding: var(--c3-style-spacing-2) var(--c3-style-spacing-8);
+    color: var(--c3-style-basic-fg-secondary);
+  }
+
+  &__week-number {
+    color: var(--c3-style-basic-fg-secondary);
+  }
+
+  &__range-middle,
+  &__range-start,
+  &__range-end {
+    background-color: var(--c3-style-basic-bg-accent);
+  }
+
+  &__outside {
+    color: var(--c3-style-basic-fg-secondary);
+    opacity: 60%;
+  }
+
+  &__disabled {
+    color: var(--c3-style-basic-fg-secondary);
+    opacity: 50%;
+    pointer-events: none;
+  }
+
+  &__day-button {
+    border-radius: var(--c3-style-border-radius-4);
+    color: var(--c3-style-basic-fg-primary);
+    transition: background-color 120ms ease, color 120ms ease;
+    cursor: pointer;
+
+    &:hover {
+      background-color: var(--c3-style-basic-bg-hover);
+    }
+
+    &[data-selected-single="true"],
+    &[data-range-start="true"],
+    &[data-range-end="true"] {
+      background-color: var(--c3-style-basic-bg-accent-inverse);
+      color: var(--c3-style-basic-fg-inverse);
+    }
+
+    &[data-range-start="true"] {
+      border-top-right-radius: 0;
+      border-bottom-right-radius: 0;
+    }
+
+    &[data-range-end="true"] {
+      border-top-left-radius: 0;
+      border-bottom-left-radius: 0;
+    }
+
+    &[data-range-middle="true"] {
+      background-color: var(--c3-style-basic-bg-accent);
+      color: var(--c3-style-basic-fg-accent);
+      border-radius: 0;
+    }
+
+    // mode="multiple" — same soft tint as range-middle (not the solid
+    // single/range-endpoint fill), but each day is its own disconnected
+    // square, so — unlike range-middle — it keeps the default border-radius
+    // instead of flattening to 0.
+    &[data-multi-selected="true"] {
+      background-color: var(--c3-style-basic-bg-accent);
+      color: var(--c3-style-basic-fg-accent);
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 2px var(--c3-style-shadow-ring-accent);
+    }
+
+    &:active:not([data-selected-single="true"]):not([data-range-start="true"]):not([data-range-end="true"]):not([data-range-middle="true"]):not([data-multi-selected="true"]) {
+      background-color: var(--c3-style-basic-bg-pressed);
+    }
+  }
+
+  // Today indicator (Figma _Date Cell "today dot" overlay, nodes 43561-7566).
+  // The dot is contextual: gray on a default cell, white on the solid
+  // selected/range-endpoint fill, accent-blue on the range-between tint. A
+  // DEFAULT today cell also carries a subtle #F5F5F5 (bg-secondary) fill
+  // behind it. Geometry: 3px dot (Figma r=1.5) with its center 5.5px from the
+  // bottom (Figma cy=26.5 in a 32px cell) → bottom:4px.
+  &__today > .calendar__day-button {
+    // Default today = subtle secondary background behind the cell.
+    &:not([data-selected-single="true"]):not([data-range-start="true"]):not([data-range-end="true"]):not([data-range-middle="true"]):not([data-multi-selected="true"]) {
+      background-color: var(--c3-style-basic-bg-secondary);
+    }
+
+    &::after {
+      content: "";
+      position: absolute;
+      bottom: 4px;
+      left: 50%;
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+
+      // Default dot = fg-neutral (#525252).
+      background-color: var(--c3-style-basic-fg-neutral);
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+
+    // On the solid blue fill (selected / range endpoints) → white dot.
+    &[data-selected-single="true"]::after,
+    &[data-range-start="true"]::after,
+    &[data-range-end="true"]::after {
+      background-color: var(--c3-style-basic-fg-inverse);
+    }
+
+    // On the light accent tint (range-between / multi) → accent-blue dot.
+    &[data-range-middle="true"]::after,
+    &[data-multi-selected="true"]::after {
+      background-color: var(--c3-style-basic-fg-accent);
+    }
+  }
+}

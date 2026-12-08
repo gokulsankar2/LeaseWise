@@ -1,0 +1,37 @@
+/**
+ * LwMarketRentBenchmark — HUD Fair Market Rent for the Ann Arbor MSA.
+ *
+ * Records are loaded from the HUD FMR API (source="live_api") or seeded with
+ * FY2026 revised values (source="sample_seed").  One record per fiscal year
+ * per bedroom count.
+ *
+ * Used by {@link LwListing#priceFlag} computation:
+ * - above_market if rent > 1.25 × fmrMonthly
+ * - note that FMR is for the whole unit; per-bedroom comparison normalises by
+ *   the bedroom count.
+ */
+entity type LwMarketRentBenchmark {
+  /** Fiscal year, e.g. "FY2026". */
+  fiscalYear: !string
+
+  /** MSA or county FIPS code. */
+  areaCode: !string
+
+  /** Human-readable area label, e.g. "Ann Arbor, MI MSA". */
+  areaLabel: string
+
+  /** Number of bedrooms this FMR applies to (0=efficiency, 1–4). */
+  bedrooms: !int
+
+  /** HUD Fair Market Rent in US dollars per month. */
+  fmrMonthly: !float
+
+  /** Effective date for this FMR. */
+  effectiveDate: datetime
+
+  /** Data source (live_api or sample_seed). */
+  source: !string
+
+  /** Provenance label. */
+  provenance: !string
+}

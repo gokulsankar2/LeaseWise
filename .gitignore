@@ -9,3 +9,10 @@ secrets/
 private/
 *.pdf
 *.docx
+# Agent-session / IDE tooling artifacts (not project source)
+/.claude/
+/.cursorignore
+/.cursorindexingignore
+/.vscode/
+/.vs-cache/
+/.attachments/

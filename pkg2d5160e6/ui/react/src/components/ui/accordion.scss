@@ -1,0 +1,268 @@
+// stylelint-disable no-descending-specificity
+// Accordion — see accordion.tsx for the prop API.
+// Block: .accordion
+// Elements: .accordion__item, .accordion__header, .accordion__trigger,
+//           .accordion__chevron, .accordion__content, .accordion__content-inner
+// Modifiers: .accordion--{default|split|filled|card-separate},
+//            .accordion__item--{default|split|filled|card-separate},
+//            .accordion__item--size-{default|sm|xs}
+// Tokens: --c3-style-*. No raw hex.
+//
+// Motion: same 200ms "standard" ease used across the design system (see
+// tabs.scss). The open/close height animation drives off Radix's
+// `--radix-accordion-content-height` var; the chevron cross-fades its
+// rotation. Both disabled under `prefers-reduced-motion: reduce`.
+
+$c3-motion-duration: 200ms;
+$c3-motion-ease: cubic-bezier(0.4, 0, 0.2, 1);
+
+// `overflow: hidden` lives in the keyframes (a discrete property, held for the
+// whole animation) so the panel clips ONLY while it is animating. At rest it is
+// `visible`, so focus rings (2px box-shadow) of full-width inputs inside aren't
+// cut off.
+@keyframes accordion-content-open {
+  from {
+    height: 0;
+    overflow: hidden;
+  }
+
+  to {
+    height: var(--radix-accordion-content-height);
+    overflow: hidden;
+  }
+}
+
+@keyframes accordion-content-close {
+  from {
+    height: var(--radix-accordion-content-height);
+    overflow: hidden;
+  }
+
+  to {
+    height: 0;
+    overflow: hidden;
+  }
+}
+
+.accordion {
+  // ===========================================================================
+  // GROUP — default/filled are a flush list; split + card-separate give each
+  // item breathing room since each renders as its own card.
+  // ===========================================================================
+  &--split,
+  &--card-separate {
+    gap: var(--c3-style-spacing-8);
+  }
+
+  // ===========================================================================
+  // ITEM — per-size padding. Bottom padding grows once opened (Figma draws
+  // "Opened" and "Not opened" item frames with different resting padding —
+  // tighter when collapsed, roomier once content is revealed).
+  // ===========================================================================
+  &__item {
+    &[data-divider="true"] {
+      border-bottom: 1px solid var(--c3-style-basic-border-border);
+    }
+
+    // Figma Type=Default - Filled (node 51536-38114) has NO fill — it is a
+    // flush list with px inset + a bottom divider, identical chrome to the
+    // Default type apart from the horizontal padding (applied in the size
+    // rules below). So `filled` carries no distinct chrome block here — and NO
+    // radius: a radius on a flush item only curls the ends of its straight
+    // full-width divider (Figma `border` 45277:17640 is a square line; File
+    // Changes 45389:5168). Only the bordered card types are rounded.
+
+    &--split {
+      border-radius: var(--c3-style-border-radius-6);
+      background-color: var(--c3-style-basic-bg-primary);
+      border: 1px solid var(--c3-style-basic-border-border);
+    }
+
+    // Figma "Card - Seperate header" (node 45539-17580): a bordered/rounded
+    // card with NO padding on the card itself — the header sits in its own
+    // p-16 cell above a hairline, and the content gets its own p-16 cell
+    // below. Overrides the per-size item padding/gap further down.
+    &--card-separate {
+      border-radius: var(--c3-style-border-radius-6);
+      background-color: var(--c3-style-basic-bg-primary);
+      border: 1px solid var(--c3-style-basic-border-border);
+      padding: 0;
+    }
+
+    // --- size: default (16px) --------------------------------------------
+    // The header↔content gap (and any open-only bottom padding) lives INSIDE
+    // the animated panel (see CONTENT below), not as item `gap`/padding — so
+    // it collapses with the height animation instead of snapping at the end.
+    &--size-default {
+      padding-top: var(--c3-style-spacing-16);
+      padding-bottom: var(--c3-style-spacing-16);
+    }
+
+    &--default.accordion__item--size-default {
+      padding-left: 0;
+      padding-right: 0;
+    }
+
+    &--split.accordion__item--size-default,
+    &--filled.accordion__item--size-default {
+      padding-left: var(--c3-style-spacing-16);
+      padding-right: var(--c3-style-spacing-16);
+    }
+
+    // --- size: sm (4px resting / 12px open bottom, 12px horizontal inset) --
+    &--size-sm {
+      padding-top: var(--c3-style-spacing-4);
+      padding-bottom: var(--c3-style-spacing-4);
+    }
+
+    &--default.accordion__item--size-sm {
+      padding-left: 0;
+      padding-right: 0;
+    }
+
+    &--split.accordion__item--size-sm,
+    &--filled.accordion__item--size-sm {
+      padding-left: var(--c3-style-spacing-12);
+      padding-right: var(--c3-style-spacing-12);
+    }
+
+    // --- size: xs (0px resting / 8px open bottom, 8px horizontal inset) ---
+    &--size-xs {
+      padding-top: 0;
+      padding-bottom: 0;
+    }
+
+    &--default.accordion__item--size-xs {
+      padding-left: 0;
+      padding-right: 0;
+    }
+
+    &--split.accordion__item--size-xs,
+    &--filled.accordion__item--size-xs {
+      padding-left: var(--c3-style-spacing-8);
+      padding-right: var(--c3-style-spacing-8);
+    }
+
+    // card-separate keeps zero padding/gap at every size — the header & content
+    // cells carry the p-16 (see HEADER/CONTENT below). These compound selectors
+    // outrank the generic per-size padding-top/bottom rules above.
+    &--card-separate.accordion__item--size-default,
+    &--card-separate.accordion__item--size-sm,
+    &--card-separate.accordion__item--size-xs {
+      padding: 0;
+    }
+  }
+
+  // ===========================================================================
+  // HEADER / TRIGGER
+  // ===========================================================================
+  &__trigger {
+    color: var(--c3-style-basic-fg-primary);
+
+    &--size-default {
+      min-height: 28px;
+      padding: var(--c3-style-spacing-4) 0;
+    }
+
+    &--size-sm,
+    &--size-xs {
+      padding: var(--c3-style-spacing-6) 0;
+    }
+
+    &:focus-visible {
+      box-shadow: 0 0 0 2px var(--c3-style-shadow-ring-accent);
+    }
+  }
+
+  &__chevron {
+    // Figma icon node 45528-13251 → --basic-fg-neutral (#525252), not fg-secondary.
+    color: var(--c3-style-basic-fg-neutral);
+    transition: transform $c3-motion-duration $c3-motion-ease;
+  }
+
+  &__trigger[data-state="open"] &__chevron {
+    transform: rotate(180deg);
+  }
+
+  // "Right - Trailing" chevron (Figma 45539-13436): rests pointing right (›)
+  // and rotates up on open. The down-chevron glyph starts at -90°; open re-uses
+  // the shared rotate(180deg) above (which, combined, lands it pointing up).
+  &__trigger[data-icon-position="end-trailing"] &__chevron {
+    transform: rotate(-90deg);
+  }
+
+  &__trigger[data-icon-position="end-trailing"][data-state="open"] &__chevron {
+    transform: rotate(180deg);
+  }
+
+  // ===========================================================================
+  // CARD - SEPARATE HEADER — the header & content live in their own p-16 cells
+  // (the card itself has no padding). A hairline divides them only when open.
+  // ===========================================================================
+  &__item--card-separate {
+    .accordion__header {
+      padding: var(--c3-style-spacing-16);
+    }
+
+    &[data-state="open"] .accordion__header {
+      border-bottom: 1px solid var(--c3-style-basic-border-border);
+    }
+
+    // Outranks the per-size inner spacing below (card cells own their p-16).
+    .accordion__content-inner.accordion__content-inner {
+      padding: var(--c3-style-spacing-16);
+    }
+  }
+
+  // ===========================================================================
+  // CONTENT INNER — header↔content gap + open-only bottom padding. Living
+  // inside the height-animated panel, they shrink with it on close (as item
+  // `gap`/padding they'd snap away in one frame when Radix hides the panel).
+  // Values = the former item gap / open bottom-padding delta, per size.
+  // ===========================================================================
+  &__item--size-default .accordion__content-inner {
+    padding-top: var(--c3-style-spacing-16);
+  }
+
+  &__item--size-sm .accordion__content-inner {
+    padding-top: var(--c3-style-spacing-4);
+    padding-bottom: var(--c3-style-spacing-8); // 4 resting + 8 = 12 open
+  }
+
+  &__item--size-xs .accordion__content-inner {
+    padding-bottom: var(--c3-style-spacing-8); // 0 resting + 8 = 8 open
+  }
+
+  // ===========================================================================
+  // CONTENT — height-animated via Radix's injected content-height var.
+  // ===========================================================================
+  &__content {
+    // Figma body text → --basic-fg-neutral (#525252), not fg-secondary.
+    color: var(--c3-style-basic-fg-neutral);
+
+    &[data-state="open"] {
+      animation: accordion-content-open $c3-motion-duration $c3-motion-ease;
+    }
+
+    &[data-state="closed"] {
+      animation: accordion-content-close $c3-motion-duration $c3-motion-ease;
+    }
+  }
+}
+
+// Respect the OS "reduce motion" setting: keep the state colors, drop the
+// movement/animation.
+@media (prefers-reduced-motion: reduce) {
+  .accordion {
+    &__chevron {
+      transition: none;
+    }
+
+    &__content {
+      &[data-state="open"],
+      &[data-state="closed"] {
+        animation: none;
+      }
+    }
+  }
+}

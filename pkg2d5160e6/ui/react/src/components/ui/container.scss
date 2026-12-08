@@ -1,0 +1,219 @@
+// Container — see container.tsx for the prop API.
+// Block: .c3-container  (NOT .container — that's a Tailwind core utility)
+// Elements: .c3-container__header, .c3-container__body, .c3-container__footer
+// Modifiers: .c3-container--size-{xs,sm,md}, .c3-container--framed,
+//   .c3-container--overflow, .c3-container--full-width-content, .c3-container--no-surface
+// Tokens: --c3-style-*. No raw hex.
+// SCSS owns the surface, per-size/variant padding + gap, and the framed
+// header/footer borders; Tailwind in the .tsx owns the flex-col layout.
+
+.c3-container {
+  background-color: var(--c3-style-basic-bg-primary);
+
+  // Figma: 1px stroke, strokeAlign INSIDE on every Show Background & Border=Yes
+  // variant (set 43738-14577) — the stroke sits within the box and takes NO
+  // layout space (a 400w card with p-32 has a 336w content column). A CSS
+  // `border` occupies layout (content 334w, +2px height), so the edge is an
+  // outline pulled 1px inward: same box, painted over the content edge like
+  // Figma's inside stroke, and it follows border-radius. Don't swap back to
+  // `border`; don't use an inset box-shadow (children's backgrounds cover it).
+  outline: 1px solid var(--c3-style-basic-border-border);
+  outline-offset: -1px;
+  border-radius: var(--c3-style-border-radius-6);
+  overflow: hidden;
+
+  // ===========================================================================
+  // CONTAINED — the card is padded; sections share the padding with a gap.
+  // Applies only when NOT framed (neither Full-width Content nor Overflow).
+  // ===========================================================================
+  &--size-md:not(.c3-container--framed) {
+    gap: var(--c3-style-spacing-16);
+    padding: var(--c3-style-spacing-16);
+  }
+
+  &--size-sm:not(.c3-container--framed) {
+    gap: var(--c3-style-spacing-8);
+    padding: var(--c3-style-spacing-8) var(--c3-style-spacing-12) var(--c3-style-spacing-12);
+  }
+
+  &--size-xs:not(.c3-container--framed) {
+    gap: var(--c3-style-spacing-8);
+    padding: var(--c3-style-spacing-4) var(--c3-style-spacing-8) var(--c3-style-spacing-8);
+  }
+
+  // ===========================================================================
+  // FRAMED — either axis engaged (Full-width Content OR Overflow). Card padding
+  // → 0; the header/footer become their own padded rows. Figma p-0 card.
+  // ===========================================================================
+  &--framed {
+    gap: var(--c3-style-spacing-0);
+    padding: var(--c3-style-spacing-0);
+
+    .c3-container__header,
+    .c3-container__footer,
+    .c3-container__body {
+      width: 100%;
+    }
+
+    // Per-size header/footer row padding, read from every framed symbol of set
+    // 43738-14577: md header + footer p-16; sm header 8/12/8/12, footer
+    // 8/12/12/12 (45449:5300/5306/5312); xs header 4/8/4/8 (4/8/8/8 when
+    // Overflow=off, 45457:14028), footer 8/8/8/8 (45457:14019/14025/14031).
+    &.c3-container--size-md {
+      .c3-container__header,
+      .c3-container__footer {
+        padding: var(--c3-style-spacing-16);
+      }
+
+      // A pager footer (Figma Table "Row/Pagination") is a 44px band: 8px
+      // vertical padding around the 28px pagination controls, 16px sides to
+      // line up with the grid's edge columns and the toolbar.
+      .c3-container__footer:has(> [data-slot="pagination"]) {
+        padding: var(--c3-style-spacing-8) var(--c3-style-spacing-16);
+      }
+
+      .c3-container__body {
+        padding-left: var(--c3-style-spacing-16);
+        padding-right: var(--c3-style-spacing-16);
+      }
+    }
+
+    &.c3-container--size-sm {
+      .c3-container__header {
+        padding: var(--c3-style-spacing-8) var(--c3-style-spacing-12);
+      }
+
+      .c3-container__footer {
+        padding: var(--c3-style-spacing-8) var(--c3-style-spacing-12) var(--c3-style-spacing-12);
+      }
+
+      .c3-container__body {
+        padding-left: var(--c3-style-spacing-12);
+        padding-right: var(--c3-style-spacing-12);
+      }
+    }
+
+    &.c3-container--size-xs {
+      .c3-container__header {
+        padding: var(--c3-style-spacing-4) var(--c3-style-spacing-8);
+      }
+
+      // Overflow=off (no divider): the header row keeps an 8px bottom (45457:14028).
+      &:not(.c3-container--overflow):not(.c3-container--no-surface) .c3-container__header {
+        padding-bottom: var(--c3-style-spacing-8);
+      }
+
+      .c3-container__footer {
+        padding: var(--c3-style-spacing-8);
+      }
+
+      .c3-container__body {
+        padding-left: var(--c3-style-spacing-8);
+        padding-right: var(--c3-style-spacing-8);
+      }
+    }
+  }
+
+  // OVERFLOW=on — scrollable body + the header bottom / footer top divider rules.
+  // The dividers are Figma INSIDE strokes on the header/footer slots (44131:7279:
+  // header 60px = 16 + 28 + 16, stroke included), so they take no layout space.
+  // A CSS border would add 1px to each row; an inset hairline paints inside the
+  // padding instead (nothing covers it: the row's children sit inside the padding).
+  &--overflow {
+    .c3-container__header {
+      box-shadow: inset 0 -1px 0 0 var(--c3-style-basic-border-border);
+    }
+
+    .c3-container__footer {
+      box-shadow: inset 0 1px 0 0 var(--c3-style-basic-border-border);
+    }
+
+    .c3-container__body {
+      // Per-axis longhands kept for readability (vertical scroll, horizontal clip).
+      // stylelint-disable-next-line declaration-block-no-redundant-longhand-properties
+      overflow-y: auto;
+      overflow-x: clip;
+
+      // While it overflows, useKeyboardScrollable makes the body a tab stop
+      // (WCAG 2.1.1). Its focus ring is the library ring token, drawn INSET: the
+      // body is flush to the card edge, so an outside ring is clipped by the
+      // root's overflow:hidden (the UA 1px outline was).
+      &:focus-visible {
+        outline: none;
+        box-shadow: inset 0 0 0 2px var(--c3-style-shadow-ring-accent);
+      }
+    }
+  }
+
+  // FULL-WIDTH CONTENT=Yes — the body runs edge-to-edge (horizontal padding → 0),
+  // overriding the framed per-size body x-padding above. Scoped with the framed
+  // + full-width-content classes so it out-specifies
+  // `.c3-container--framed.c3-container--size-*` (3 classes incl. the host).
+  &--full-width-content.c3-container--framed .c3-container__body {
+    padding-left: var(--c3-style-spacing-0);
+    padding-right: var(--c3-style-spacing-0);
+  }
+
+  // A FOOTER UNDER A TABLE (a pager, a "View All" button) always sits under a 1px
+  // rule, at either Overflow. Figma Table (Grid) Base 43967-28031: every Row/Main
+  // (incl. the last, 44044:11683) draws a bottom "Row Border", so a line separates
+  // the last row from Row/Pagination (44028-17914, no top stroke of its own).
+  // DataGrid drops the last row's border (no double line under Overflow=on's footer
+  // divider), so the footer paints it: the same inset hairline as Overflow=on, no
+  // layout cost. Scoped to a body that holds a grid, so a plain card footer
+  // (Overflow=off, 45084-20384) stays undivided; a borderless surface draws no
+  // dividers (NO SURFACE below).
+  &:not(.c3-container--no-surface):has(> .c3-container__body [data-slot="data-grid"]) > .c3-container__footer {
+    box-shadow: inset 0 1px 0 0 var(--c3-style-basic-border-border);
+  }
+
+  // ===========================================================================
+  // NO SURFACE — Figma `Show Background & Border=No` (47918:17522 md / 17528 sm /
+  // 17534 xs, all drawn with Full-width Content=Yes, Overflow=off): transparent,
+  // no border, no radius. Root padding 0/0/16/0 at EVERY size (bound to
+  // spacing/16), the size's section gap (16 / 8 / 8), header slot unpadded.
+  // Applies over contained AND framed layouts.
+  // ===========================================================================
+  &--no-surface {
+    background-color: transparent;
+    outline: none;
+    border-radius: var(--c3-style-border-radius-0);
+
+    &.c3-container--size-md,
+    &.c3-container--size-sm,
+    &.c3-container--size-xs {
+      padding: var(--c3-style-spacing-0) var(--c3-style-spacing-0) var(--c3-style-spacing-16);
+    }
+
+    // A borderless surface has no card edge for the framed header/footer dividers
+    // to ride against — Figma draws none in this mode. The framed layout keeps
+    // the drawn section gap and an unpadded header (the drawn no-surface node is
+    // a Full-width Content=Yes layout); footer/body x-padding stays flush.
+    &.c3-container--framed {
+      &.c3-container--size-md {
+        gap: var(--c3-style-spacing-16);
+      }
+
+      &.c3-container--size-sm,
+      &.c3-container--size-xs {
+        gap: var(--c3-style-spacing-8);
+      }
+
+      .c3-container__header {
+        box-shadow: none;
+        padding: var(--c3-style-spacing-0);
+      }
+
+      .c3-container__footer {
+        box-shadow: none;
+        padding-left: var(--c3-style-spacing-0);
+        padding-right: var(--c3-style-spacing-0);
+      }
+
+      .c3-container__body {
+        padding-left: var(--c3-style-spacing-0);
+        padding-right: var(--c3-style-spacing-0);
+      }
+    }
+  }
+}

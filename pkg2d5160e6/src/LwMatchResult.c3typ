@@ -1,0 +1,29 @@
+/**
+ * LwMatchResult — a single ranked listing within a {@link LwMatchRequest}.
+ *
+ * The {@link #scoreBreakdownJson} field stores per-component contributions
+ * (cost, commute, lease risk, amenity fit) so the UI can show an
+ * "Explain this ranking" breakdown.
+ */
+entity type LwMatchResult {
+  /** Parent request. */
+  matchRequest: !LwMatchRequest
+
+  /** Ranked listing. */
+  listing: !LwListing
+
+  /** Overall score 0–100 (higher is better). */
+  overallScore: float
+
+  /**
+   * JSON object with per-component scores and weights:
+   * {costScore, commuteScore, leaseRiskScore, amenityScore, weights}.
+   */
+  scoreBreakdownJson: string
+
+  /** Rank within the request (1-based). */
+  rank: int
+
+  /** Whether this listing passed all hard filters. */
+  passedHardFilters: boolean
+}

@@ -1,0 +1,133 @@
+// Breadcrumbs — see breadcrumbs.tsx for prop API.
+// Tokens: --c3-style-*. No raw hex, no palette, no Themes layer.
+// Tailwind owns flex/typography; SCSS owns color + spacing tokens.
+// Figma: Breadcrumbs container 3771-68266 + Breadcrumb Button 43597-19162.
+
+.breadcrumbs {
+  display: inline-flex;
+  align-items: center;
+
+  // Allow the trail to shrink below its intrinsic width inside a constrained
+  // flex parent (e.g. the TopNavBar brand column) so the label's truncation
+  // (ellipsis, below) actually engages instead of overflowing. Without
+  // `min-width: 0` on the flex chain a flex item refuses to shrink past its
+  // content width and the ellipsis never shows (see AGENTS.md → "Text overflow").
+  min-width: 0;
+
+  &__list {
+    display: flex;
+    align-items: center;
+    gap: var(--c3-style-spacing-8); // 8px around the "/" separator (Figma spacing-2)
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    min-width: 0;
+  }
+
+  // Figma nests two 2px vertical paddings: the button (item) py AND the inner
+  // Content (link/current) py. Both are needed so the crumb is 24px (md) / 28px
+  // (lg): label line-height (16/20) + link py (4) + item py (4).
+  &__item {
+    padding-block: var(--c3-style-spacing-2); // 2px — Figma button py (spacing-05)
+    min-width: 0; // let the current/last crumb shrink so its label can truncate
+  }
+
+  // Interactive crumbs (links / buttons) — secondary fg; darken + underline on hover.
+  &__link {
+    position: relative; // for the underline pseudo-element
+    gap: var(--c3-style-spacing-4); // 4px inner gap (icon / label / badge / chevron) — md
+    padding-block: var(--c3-style-spacing-2); // 2px — Figma Content py (spacing-05)
+    padding-inline: 0;
+    min-width: 0; // allow the crumb's label to truncate within a constrained trail
+    color: var(--c3-style-basic-fg-secondary);
+    background: none;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+
+    // Figma Breadcrumb Button = rounded-none (0). The crumb has no fill/border, so
+    // this only shapes the code-only focus-visible ring — kept square to match Figma.
+    border-radius: var(--c3-style-border-radius-0);
+    transition: color 120ms ease;
+
+    // Underline (Figma Hover = Content bottom border). A pseudo-element so it never
+    // affects the crumb's height, and it sits at the Content's bottom edge — 2px
+    // below the label (the link's own py), matching Figma.
+    &::after {
+      content: "";
+      position: absolute;
+      inset-inline: 0;
+      bottom: 0;
+      height: 1px;
+      background-color: transparent;
+      transition: background-color 120ms ease;
+      pointer-events: none;
+    }
+
+    // A crumb with neither href nor onClick is plain text, not actionable.
+    &--static {
+      cursor: default;
+    }
+
+    // Figma Type=Emphasized: label is fg-primary (#0a0a0a), a step darker than a
+    // normal link (fg-secondary). Applied to the root object crumb (e.g. the C3
+    // Code Editor's "Application Name"). Overrides the base link color; hover is
+    // then a no-op since it already sits at fg-primary.
+    &--emphasized {
+      color: var(--c3-style-basic-fg-primary);
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 2px var(--c3-style-shadow-ring-accent);
+    }
+
+    // Only actionable crumbs react on hover: label → fg-primary + underline (Figma Hover).
+    &:hover:not(.breadcrumbs__link--static) {
+      color: var(--c3-style-basic-fg-primary);
+
+      &::after {
+        background-color: var(--c3-style-basic-fg-primary);
+      }
+    }
+  }
+
+  // Current page — last crumb. Darker, non-interactive (Figma State=Selected).
+  &__current {
+    gap: var(--c3-style-spacing-4); // md inner gap; lg overridden below
+    padding-block: var(--c3-style-spacing-2); // match link height (24 md / 28 lg)
+    min-width: 0; // allow the current crumb's label to truncate
+    color: var(--c3-style-basic-fg-neutral);
+
+    // Figma State=Selected + Type=Emphasized keeps the emphasized fg-primary
+    // (node I52502:93341;…;46902:8182 label = basic/fg/primary), so an emphasized
+    // crumb that is also the current one (a single-level trail) stays fg-primary.
+    &.breadcrumbs__link--emphasized {
+      color: var(--c3-style-basic-fg-primary);
+    }
+  }
+
+  // "/" separator glyph — neutral @ 60% (Figma opacity-neutral-darker #a3a3a399).
+  &__separator {
+    color: var(--c3-style-opacity-neutral-60);
+  }
+
+  // Figma caps each crumb label at 320px and truncates (ellipsis, no wrap) rather
+  // than wrapping — node I46913:31092;46902:8182 (max-w-[320px] overflow-hidden
+  // text-ellipsis whitespace-nowrap).
+  &__label {
+    display: block;
+    max-width: 320px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  // lg inner gap is 6px (Figma Content gap spacing-15); md stays 4px above.
+  &--size-lg {
+    .breadcrumbs__link,
+    .breadcrumbs__current {
+      gap: var(--c3-style-spacing-6);
+    }
+  }
+}

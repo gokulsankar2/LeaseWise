@@ -1,0 +1,62 @@
+/**
+ * LwStudent — a LeaseWise user profile attached to the platform {@link User}.
+ *
+ * Stores preferences and U-M-specific context (campus focus, budget, move-in
+ * target). Every field on this record belongs to the student who created it;
+ * row-level security is enforced by {@link LwStudent#student} ACL FK so only
+ * the owner can read it.
+ *
+ * Required fields ensure a minimal usable profile: at least the platform user
+ * link and email are required. All preference fields are optional because
+ * students fill them in incrementally.
+ */
+entity type LwStudent {
+  /** Platform {@link User} this profile belongs to.  One-to-one — {@link @db(unique=['user'])}. */
+  @db(unique=['user'])
+  user: User
+
+  /** {@literal @umich.edu} email address used for the demo email gate. */
+  email: !string
+
+  /** Free-text display name (defaults to the platform User's name). */
+  displayName: string
+
+  /** Preferred campus focus: Central, North, Medical, or Mixed. */
+  campusFocus: string
+
+  /** Maximum budget per person per month in US dollars. */
+  budgetPerPersonMonthly: float
+
+  /** Number of bedrooms the student is looking for. */
+  bedroomsWanted: int
+
+  /** Number of roommates (excluding the student themselves). */
+  roommatesPlanned: int
+
+  /** Target move-in date. */
+  moveInTarget: datetime
+
+  /** Desired lease length in months. */
+  leaseTermMonths: int
+
+  /**
+   * Must-have amenity flags serialised as a comma-separated list.
+   * Supported tokens: in_unit_laundry, parking, pets, furnished, ac.
+   */
+  mustHaveAmenities: string
+
+  /** Whether the student wants to allow roommate matching in future (backlog). */
+  roommateMatchingOptIn: boolean
+
+  /** Provenance / data-tier badge for display: typically sample_seed or live_api. */
+  provenance: !string
+
+  /** Data source identifier. */
+  dataSource: string
+
+  /** ISO-8601 datetime when this profile was created. */
+  createdAt: datetime
+
+  /** ISO-8601 datetime of last profile update. */
+  updatedAt: datetime
+}

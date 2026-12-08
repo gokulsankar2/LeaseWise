@@ -1,0 +1,41 @@
+/**
+ * LwTravelTimeStat — aggregated p50 / p85 travel-time statistics for a
+ * specific route/stop combination, broken down by hour of day and day of week.
+ *
+ * Records are built by the hourly aggregation job from
+ * {@link LwArrivalPrediction} snapshots.  When no historical data exists yet,
+ * the commute calculator falls back to scheduled GTFS times plus a
+ * configurable delay buffer, then to {@link ZoneTravelFallback}.
+ * The {@link #dataTier} field on the result tells the UI which tier was used.
+ */
+entity type LwTravelTimeStat {
+  /** Stop (from stop). */
+  stop: !LwTransitStop
+
+  /** Route identifier. */
+  routeId: string
+
+  /** Direction: inbound or outbound. */
+  direction: string
+
+  /** Hour of day (0–23). */
+  hourOfDay: !int
+
+  /** Day of week: MO, TU, WE, TH, FR, SA, SU. */
+  dayOfWeek: !string
+
+  /** Median travel time in minutes (p50). */
+  travelMinP50: float
+
+  /** 85th-percentile travel time in minutes (p85). */
+  travelMinP85: float
+
+  /** Number of observations used to compute these statistics. */
+  sampleCount: int
+
+  /** Data tier: live, historical, scheduled, or fallback. */
+  dataTier: !string
+
+  /** Datetime this stat record was last recomputed. */
+  computedAt: datetime
+}

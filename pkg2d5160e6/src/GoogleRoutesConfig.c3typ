@@ -1,0 +1,31 @@
+/**
+ * GoogleRoutesConfig — holds the Google Routes API key used by
+ * {@link RoutePlanner} for live transit and walking directions.
+ *
+ * The API key is never entered through chat or stored in code: the Admin
+ * page's "Connect Google Routes" card posts it directly from the browser to
+ * {@link #setApiKey}, which writes it through the secret config API
+ * ({@link Config#setSecretValue}). {@link #isConfigured} lets the UI and
+ * {@link RoutePlanner} check whether live routing is available without ever
+ * reading the key value back.
+ */
+type GoogleRoutesConfig mixes Config, Singleton {
+  /** Google Routes API key (Routes API, `routes.googleapis.com`). Never read back to the UI. */
+  @value(secret=true)
+  apiKey: string
+
+  /**
+   * Writes {@link #apiKey} to the APP-level secret store. Called only from the
+   * Admin page's secure input field — the value never passes through chat.
+   */
+  @action(group+='write')
+  setApiKey: function(key: !string): boolean js
+
+  /** True if a non-empty API key is currently stored. Safe to expose to the UI. */
+  @action(group+='read')
+  isConfigured: function(): boolean js
+
+  /** Clears the stored API key (used by the Admin page's "Disconnect" action). */
+  @action(group+='write')
+  clearApiKey: function(): boolean js
+}

@@ -1,0 +1,30 @@
+{
+  "id": "LeaseWise.Role.Student",
+  "permissions": [
+    "allow:LwStudent:read:",
+    "allow:LwStudent:write:",
+    "allow:LwSchedule:read:",
+    "allow:LwSchedule:write:",
+    "allow:LwClassMeeting:read:",
+    "allow:LwClassMeeting:write:",
+    "allow:LwListing:read:",
+    "allow:LwCampusBuilding:read:",
+    "allow:LwMarketRentBenchmark:read:",
+    "allow:LeaseDocument:read:",
+    "allow:LeaseDocument:write:",
+    "allow:LeaseDocument:delete:",
+    "allow:LeaseClause:read:",
+    "allow:LeaseFinding:read:",
+    "allow:LeaseRule:read:",
+    "allow:LwMatchRequest:read:",
+    "allow:LwMatchRequest:write:",
+    "allow:LwMatchResult:read:",
+    "allow:LwCommuteProfile:read:",
+    "allow:LwCommuteProfile:write:",
+    "allow:LwAgentRun:read:",
+    "allow:ZoneTravelFallback:read:",
+    "allow:LwTravelTimeStat:read:",
+    "allow:LwTransitStop:read:",
+    "allow:CommuteCalculator:write:"
+  ]
+}

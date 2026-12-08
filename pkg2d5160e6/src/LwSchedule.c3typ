@@ -1,0 +1,46 @@
+/**
+ * LwSchedule — an academic term's course schedule owned by a {@link LwStudent}.
+ *
+ * Encapsulates the term definition (name, start/end dates, timezone) for a
+ * single semester.  Individual course meetings are stored as child
+ * {@link LwClassMeeting} records linked back to this schedule.
+ */
+entity type LwSchedule {
+  /** Owner of this schedule. */
+  student: !LwStudent
+
+  /** Human-readable term name, e.g. "Winter 2027". */
+  termName: !string
+
+  /** First day of the academic term (inclusive). */
+  termStart: !datetime
+
+  /** Last day of the academic term (inclusive). */
+  termEnd: !datetime
+
+  /** IANA timezone, e.g. America/Detroit. */
+  timezone: !string
+
+  /**
+   * How the schedule was ingested: ics_upload, manual_entry, or sample_seed.
+   */
+  ingestSource: string
+
+  /** Provenance label for display. */
+  provenance: !string
+
+  /** Child class meetings. */
+  meetings: [LwClassMeeting](schedule)
+
+  /**
+   * Parses an uploaded `.ics` calendar export (Wolverine Access or Google
+   * Calendar) and creates a new schedule with its class meetings for
+   * `studentId`. Handles weekly `RRULE` recurrences with `BYDAY`; each
+   * meeting's `LOCATION` is fuzzy-matched against {@link LwCampusBuilding}
+   * by a trailing building code in parentheses (e.g. `(EH)`), falling back
+   * to {@link LwClassMeeting#rawLocation} when no building matches.
+   */
+  @action(group+='write')
+  importIcs: function(studentId: !string, icsText: !string, termName: string): LwSchedule js
+}
+

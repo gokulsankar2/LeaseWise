@@ -1,0 +1,24 @@
+/**
+ * CommuteCalculator — computes leave-by times, go-home gap analysis,
+ * tight-transfer warnings, and weekly/semester totals for a
+ * (student, listing) pair, using the student's most recent {@link LwSchedule}
+ * and {@link RoutePlanner} for travel-time estimates.
+ *
+ * Results are written to a {@link LwCommuteProfile} record, upserted by a
+ * deterministic id so repeated calls for the same pair update in place.
+ */
+type CommuteCalculator {
+  /**
+   * Computes (or recomputes) the commute profile for `studentId` living at
+   * `listingId`, using that student's most recently created schedule.
+   * `arrivalBufferMinutes` (default 5) and `minUsefulMinutes` (default 30)
+   * override the master prompt's defaults when provided.
+   */
+  @action(group+='write')
+  computeForStudentAndListing: function(
+    studentId: !string,
+    listingId: !string,
+    arrivalBufferMinutes: int,
+    minUsefulMinutes: int
+  ): LwCommuteProfile js
+}

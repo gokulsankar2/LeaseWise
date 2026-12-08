@@ -1,0 +1,36 @@
+/**
+ * ZoneTravelFallback — offline zone-to-campus travel time estimates.
+ *
+ * Loaded from {@literal data/zone_travel_fallback.json}.  Used as the final
+ * fallback tier when no live, historical, or scheduled data is available for
+ * a commute estimate.  The UI always shows the data-tier badge so students
+ * know the estimate quality.
+ */
+entity type ZoneTravelFallback {
+  /** Zone identifier matching {@link LwListing#zoneId}. */
+  zoneId: !string
+
+  /** Human-readable zone label. */
+  zoneLabel: string
+
+  /** Campus destination: Central or North. */
+  toCampus: !string
+
+  /** Straight-line distance in metres. */
+  straightLineM: float
+
+  /** Estimated walking time in minutes. */
+  walkMinEst: float
+
+  /** Bus door-to-door time p50 estimate (null if no bus service). */
+  busDoorDoorMinP50Est: float
+
+  /** Bus door-to-door time p85 estimate (null if no bus service). */
+  busDoorDoorMinP85Est: float
+
+  /** Data tier label: always "fallback". */
+  dataTier: !string
+
+  /** Provenance label. */
+  provenance: !string
+}

@@ -1,0 +1,77 @@
+/**
+ * LeaseDocument — an uploaded (and optionally OCR'd) lease file owned by a
+ * {@link LwStudent}.
+ *
+ * The original file bytes are stored encrypted on the platform filesystem;
+ * only the owner can read them.  Before any text reaches an LLM, a PII
+ * redaction pass replaces personal information with {@code [REDACTED]}.
+ * The redacted text is stored in {@link #redactedText} and is the only text
+ * sent to the LLM.
+ *
+ * Default retention is 30 days from upload; {@link #retentionExpiresAt} is
+ * set at upload time and enforced by a nightly cleanup job.
+ * The {@link #shareAnonymized} flag implements the opt-in community-sharing
+ * feature described in the master prompt.
+ */
+entity type LeaseDocument {
+  /** Owner. */
+  student: !LwStudent
+
+  /** Original filename as uploaded. */
+  originalFilename: !string
+
+  /** MIME type: application/pdf, application/vnd.openxmlformats-officedocument.wordprocessingml.document, or image/*. */
+  mimeType: string
+
+  /** Number of pages in the original document. */
+  pageCount: int
+
+  /** Whether OCR was needed (no embedded text layer). */
+  ocrApplied: boolean
+
+  /**
+   * Redacted full text, with PII replaced by [REDACTED].
+   * This is the ONLY text sent to any LLM or external service.
+   */
+  redactedText: string
+
+  /**
+   * JSON array of redaction spans: [{start, end, category}] where category
+   * is one of: name, email, phone, address, unit_number, signature, account_number.
+   */
+  redactionSpansJson: string
+
+  /** Current processing status: uploaded, ocr_pending, redacting, analyzing, complete, error. */
+  processingStatus: !string
+
+  /** Error message if processingStatus == error. */
+  processingError: string
+
+  /** Datetime when the document was uploaded. */
+  uploadedAt: !datetime
+
+  /**
+   * Datetime after which this document may be deleted.
+   * Default: uploadedAt + 30 days.
+   */
+  retentionExpiresAt: !datetime
+
+  /**
+   * Whether the student has opted in to sharing an anonymized version of this
+   * lease (with all PII already redacted) to improve the rule library.
+   */
+  shareAnonymized: boolean
+
+  /** Findings produced by the analysis pipeline. */
+  findings: [LeaseFinding](leaseDocument)
+
+  /** Individual clause records. */
+  clauses: [LeaseClause](leaseDocument)
+
+  /**
+   * Deletes this document and all its clauses/findings, and writes an
+   * {@link LwAuditEvent}. Called from the "Delete my document" button.
+   */
+  @action(group+='delete')
+  deleteMyDocument: member function(): boolean js
+}

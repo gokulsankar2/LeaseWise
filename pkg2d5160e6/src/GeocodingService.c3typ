@@ -1,0 +1,20 @@
+/**
+ * GeocodingService — geocodes addresses using the free U.S. Census Geocoder
+ * as the primary provider, falling back to OpenStreetMap Nominatim
+ * (rate-limited to roughly 1 request/second per its usage policy) when the
+ * Census API has no match.
+ *
+ * {@link #backfillBuildings} re-geocodes every {@link LwCampusBuilding} and
+ * records the delta from its seeded coordinates, but never overwrites
+ * `lat`/`lng` silently — a building whose centroid moved more than 150m is
+ * flagged with {@link LwCampusBuilding#pendingReview} for an admin to confirm.
+ */
+type GeocodingService {
+  /** Geocodes a single address string, trying Census then Nominatim. */
+  @action(group+='read')
+  geocodeAddress: function(address: !string): GeocodingService.GeocodeResult js
+
+  /** Re-geocodes every campus building and flags deltas > 150m for review. */
+  @action(group+='write')
+  backfillBuildings: function(): GeocodingService.BackfillResult js
+}

@@ -1,0 +1,51 @@
+/**
+ * LeaseFinding — the analysis result for one {@link LeaseClause}.
+ *
+ * Labels follow the master-prompt spec:
+ * - {@code standard} — normal, expected clause.
+ * - {@code advisory} — legal but student-unfriendly or worth negotiating.
+ * - {@code likely_unenforceable} — probably unenforceable or illegal under
+ *   Michigan law.
+ * - {@code missing_required} — required disclosure absent from the lease.
+ *
+ * Every {@code likely_unenforceable} finding must have at least one
+ * {@link #ruleIdsJson} entry that is a real {@link LeaseRule#ruleId}; if the
+ * classifier returns a rule ID not present in the library it is dropped and
+ * confidence is lowered.
+ *
+ * The {@link #confidence} field drives the display colour and the "uncertain"
+ * badge; findings with confidence < 0.5 are shown with a question-mark prefix.
+ */
+entity type LeaseFinding {
+  /** Parent document. */
+  leaseDocument: !LeaseDocument
+
+  /** The clause this finding applies to (null for missing-required findings). */
+  leaseClause: LeaseClause
+
+  /**
+   * Classification label: standard, advisory, likely_unenforceable, or missing_required.
+   */
+  label: !string
+
+  /** JSON array of rule IDs from {@link LeaseRule} — every entry must exist. */
+  ruleIdsJson: string
+
+  /** Plain-English explanation written for a student audience. */
+  explanationPlainEnglish: string
+
+  /** Confidence score 0–1. */
+  confidence: float
+
+  /** JSON array of suggested questions to ask the landlord. */
+  suggestedQuestionsJson: string
+
+  /** Suggested edit or negotiation point. */
+  suggestedEdit: string
+
+  /** Whether this finding was surfaced to the student (not auto-suppressed). */
+  surfaced: boolean
+
+  /** Student feedback: thumbs_up, thumbs_down, or null. */
+  studentFeedback: string
+}

@@ -1,0 +1,32 @@
+/**
+ * RoutePlanner — provider-swappable routing service used by the Commute
+ * Planner. Tries live Google Routes directions when
+ * {@link GoogleRoutesConfig#isConfigured} is true; otherwise falls back to
+ * {@link ZoneTravelFallback} lookups and, failing that, a straight-line walk
+ * estimate (1.3 m/s walking speed × 1.3 detour factor). Every result reports
+ * which tier produced it via {@link RoutePlanner.PlanResult#tier}.
+ */
+type RoutePlanner {
+  /**
+   * Plans a trip between two points. `zoneId` and `destCampus` are optional
+   * hints used only by the fallback tier to look up a
+   * {@link ZoneTravelFallback} row; the live tier always uses the raw
+   * coordinates. `arriveByIso` is an ISO-8601 datetime the live routing call
+   * uses to estimate traffic/transit conditions; a representative date (for
+   * example, the next occurrence of the class's weekday) is sufficient.
+   * `mode` is `walk` or `transit`.
+   */
+  plan: function(
+    originLat: !float,
+    originLng: !float,
+    destLat: !float,
+    destLng: !float,
+    arriveByIso: !string,
+    mode: !string,
+    zoneId: string,
+    destCampus: string
+  ): RoutePlanner.PlanResult js
+
+  /** Haversine great-circle distance in meters between two lat/lng points. */
+  haversineMeters: function(lat1: !float, lng1: !float, lat2: !float, lng2: !float): float js
+}

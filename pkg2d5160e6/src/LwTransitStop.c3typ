@@ -1,0 +1,26 @@
+/**
+ * LwTransitStop — a transit stop for either U-M Magic Bus or AAATA/TheRide.
+ *
+ * Stop geometry is geocoded WGS-84.  The {@link #stopNetwork} field
+ * distinguishes the two networks so the routing engine can apply the correct
+ * API for real-time predictions.
+ */
+entity type LwTransitStop {
+  /** External stop ID (Magic Bus 4-digit ID, or GTFS stop_id for TheRide). */
+  externalStopId: !string
+
+  /** Stop network: magic_bus or theride. */
+  stopNetwork: !string
+
+  /** Display name of the stop. */
+  stopName: string
+
+  /** WGS-84 latitude. */
+  lat: float
+
+  /** WGS-84 longitude. */
+  lng: float
+
+  /** Provenance label. */
+  provenance: !string
+}

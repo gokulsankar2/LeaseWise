@@ -1,0 +1,4 @@
+gen/
+ui/content/
+ui/react/node_modules/
+ui/react/.vite/

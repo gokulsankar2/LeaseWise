@@ -1,0 +1,21 @@
+/**
+ * GeocodingService.BackfillResult — summary of a
+ * {@link GeocodingService#backfillBuildings} run across every
+ * {@link LwCampusBuilding}.
+ */
+type GeocodingService.BackfillResult {
+  /** Total buildings checked. */
+  totalBuildings: !int
+
+  /** Buildings successfully geocoded (by either provider). */
+  geocodedCount: !int
+
+  /** Buildings whose new coordinates moved more than 150m from the seed value and need admin review. */
+  flaggedCount: !int
+
+  /** Buildings neither geocoder could match. */
+  unmatchedCount: !int
+
+  /** JSON array of {buildingCode, deltaMeters, oldLat, oldLng, newLat, newLng} for flagged buildings. */
+  flaggedBuildingsJson: string
+}

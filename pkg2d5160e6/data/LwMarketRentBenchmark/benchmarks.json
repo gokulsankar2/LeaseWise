@@ -1,0 +1,7 @@
+[
+  {"id": "seed_fmr_fy2026_0br", "fiscalYear": "FY2026", "areaCode": "11460", "areaLabel": "Ann Arbor, MI MSA", "bedrooms": 0, "fmrMonthly": 1098.0, "effectiveDate": "2025-10-01T00:00:00.000Z", "source": "sample_seed", "provenance": "sample_seed"},
+  {"id": "seed_fmr_fy2026_1br", "fiscalYear": "FY2026", "areaCode": "11460", "areaLabel": "Ann Arbor, MI MSA", "bedrooms": 1, "fmrMonthly": 1251.0, "effectiveDate": "2025-10-01T00:00:00.000Z", "source": "sample_seed", "provenance": "sample_seed"},
+  {"id": "seed_fmr_fy2026_2br", "fiscalYear": "FY2026", "areaCode": "11460", "areaLabel": "Ann Arbor, MI MSA", "bedrooms": 2, "fmrMonthly": 1532.0, "effectiveDate": "2025-10-01T00:00:00.000Z", "source": "sample_seed", "provenance": "sample_seed"},
+  {"id": "seed_fmr_fy2026_3br", "fiscalYear": "FY2026", "areaCode": "11460", "areaLabel": "Ann Arbor, MI MSA", "bedrooms": 3, "fmrMonthly": 2131.0, "effectiveDate": "2025-10-01T00:00:00.000Z", "source": "sample_seed", "provenance": "sample_seed"},
+  {"id": "seed_fmr_fy2026_4br", "fiscalYear": "FY2026", "areaCode": "11460", "areaLabel": "Ann Arbor, MI MSA", "bedrooms": 4, "fmrMonthly": 2520.0, "effectiveDate": "2025-10-01T00:00:00.000Z", "source": "sample_seed", "provenance": "sample_seed"}
+]

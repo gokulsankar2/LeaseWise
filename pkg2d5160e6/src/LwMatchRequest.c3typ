@@ -1,0 +1,34 @@
+/**
+ * LwMatchRequest — a single housing-search query submitted by a
+ * {@link LwStudent}.
+ *
+ * Stores both the parsed structured filters and the original natural-language
+ * query (if used) so the student can review and edit the interpreted filters
+ * before the search runs.  The resulting ranked listings are stored as
+ * {@link LwMatchResult} children.
+ */
+entity type LwMatchRequest {
+  /** Student who submitted this request. */
+  student: !LwStudent
+
+  /** Original natural-language query, if any. */
+  nlQuery: string
+
+  /** JSON object of parsed structured filters (budget, bedrooms, amenities, etc.). */
+  parsedFiltersJson: string
+
+  /**
+   * Scoring weights as a JSON object: {cost, commute, leaseRisk, amenityFit}.
+   * Each value is 0–100; they are normalised to sum to 1.0 before scoring.
+   */
+  weightsJson: string
+
+  /** Schedule used for commute scoring (may be null if student has no schedule). */
+  schedule: LwSchedule
+
+  /** Datetime the request was submitted. */
+  requestedAt: !datetime
+
+  /** Results for this request. */
+  results: [LwMatchResult](matchRequest)
+}

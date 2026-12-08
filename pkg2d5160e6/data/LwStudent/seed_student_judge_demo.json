@@ -1,0 +1,19 @@
+[
+  {
+    "id": "seed_student_judge_demo",
+    "email": "judge_demo@umich.edu",
+    "displayName": "Judge Demo (SAMPLE)",
+    "campusFocus": "North",
+    "budgetPerPersonMonthly": 1500.0,
+    "bedroomsWanted": 2,
+    "roommatesPlanned": 1,
+    "moveInTarget": "2027-09-01T00:00:00.000Z",
+    "leaseTermMonths": 12,
+    "mustHaveAmenities": "",
+    "roommateMatchingOptIn": false,
+    "provenance": "sample_seed",
+    "dataSource": "sample_seed",
+    "createdAt": "2026-12-01T00:00:00.000Z",
+    "updatedAt": "2026-12-08T00:00:00.000Z"
+  }
+]

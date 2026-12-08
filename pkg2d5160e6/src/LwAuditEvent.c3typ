@@ -1,0 +1,36 @@
+/**
+ * LwAuditEvent — an immutable record of a security-relevant action.
+ *
+ * Written on every document read/write, every admin action, and every
+ * sensitive data access.  Provides the audit trail required by the security
+ * specification.  Records are never updated; a compensating event is written
+ * instead.
+ */
+entity type LwAuditEvent {
+  /** User who performed the action (may be null for system events). */
+  actorUserId: string
+
+  /**
+   * Event category: document_access, document_delete, admin_action,
+   * listing_import, rule_update, login, rate_limit_hit.
+   */
+  eventCategory: !string
+
+  /** Free-text description of the action. */
+  eventDescription: string
+
+  /** JSON object with event-specific metadata. */
+  eventMetadataJson: string
+
+  /** Type name of the entity acted on (e.g. "LeaseDocument"). */
+  targetTypeName: string
+
+  /** ID of the entity acted on. */
+  targetId: string
+
+  /** Client IP address (never sent to any LLM). */
+  clientIp: string
+
+  /** Datetime of the event. */
+  occurredAt: !datetime
+}

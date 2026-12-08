@@ -1,0 +1,12 @@
+[
+  {
+    "id": "seed_schedule_judge_demo",
+    "student": {"id": "seed_student_judge_demo"},
+    "termName": "Winter 2027 (SAMPLE)",
+    "termStart": "2027-01-06T00:00:00.000Z",
+    "termEnd": "2027-04-20T00:00:00.000Z",
+    "timezone": "America/Detroit",
+    "ingestSource": "sample_seed",
+    "provenance": "sample_seed"
+  }
+]

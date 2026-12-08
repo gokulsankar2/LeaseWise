@@ -1,0 +1,20 @@
+/**
+ * LwListingSnapshot — an immutable point-in-time snapshot of a
+ * {@link LwListing}'s key metrics, used to track price changes over time.
+ */
+entity type LwListingSnapshot {
+  /** Parent listing. */
+  listing: !LwListing
+
+  /** Snapshot timestamp. */
+  snapshotAt: !datetime
+
+  /** Monthly rent at time of snapshot. */
+  rentTotalMonthly: float
+
+  /** Per-person rent at time of snapshot. */
+  rentPerPersonMonthly: float
+
+  /** Source that triggered this snapshot. */
+  source: !string
+}

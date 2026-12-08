@@ -1,0 +1,50 @@
+/**
+ * LwAgentRun — an audit / observability record for a single agent invocation.
+ *
+ * Written on every call to the Router, Housing Match, Lease Review, Lease Chat,
+ * or Commute Planner agent.  Used for the ops dashboard (latency, cost, eval
+ * scores) and for per-user rate-limiting.  User feedback
+ * ({@link #userFeedback}) is set asynchronously when the student rates the
+ * response with 👍 or 👎.
+ */
+entity type LwAgentRun {
+  /** Student who triggered this run (may be null for system runs). */
+  student: LwStudent
+
+  /** Agent type: router, match, lease_review, lease_chat, commute. */
+  agentType: !string
+
+  /**
+   * SHA-256 hash of the input payload (for deduplication and debugging).
+   */
+  inputHash: string
+
+  /** JSON array of tool names called during this run. */
+  toolsCalledJson: string
+
+  /** Wall-clock latency in milliseconds. */
+  latencyMs: int
+
+  /** Estimated token count (prompt + completion). */
+  tokenCount: int
+
+  /** JSON output from the agent (truncated to 32 KB for storage). */
+  outputJson: string
+
+  /**
+   * Student feedback: thumbs_up, thumbs_down, or null (not yet rated).
+   */
+  userFeedback: string
+
+  /** Datetime the run was started. */
+  startedAt: !datetime
+
+  /** Datetime the run completed (or failed). */
+  completedAt: datetime
+
+  /** Whether the run succeeded. */
+  success: boolean
+
+  /** Error message if the run failed. */
+  errorMessage: string
+}

@@ -1,0 +1,17 @@
+{
+  "compilerOptions": {
+    "target": "ES6",
+    "lib": [
+      "ES2015"
+    ],
+    "checkJs": false,
+    "strictNullChecks": true
+  },
+  "typeAcquisition": {
+    "include": [
+      "jasmine",
+      "lodash"
+    ]
+  },
+  "include": []
+}

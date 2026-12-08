@@ -1,0 +1,597 @@
+// stylelint-disable no-descending-specificity
+// DataGrid — see data-grid.tsx for the composable API.
+// Block: .c3-data-grid  (NOT .table / table-row / table-cell — Tailwind utilities)
+// Elements: .c3-data-grid__scroll, .c3-data-grid__header, .c3-data-grid__body,
+//           .c3-data-grid__row, .c3-data-grid__head, .c3-data-grid__head-inner,
+//           .c3-data-grid__head-label, .c3-data-grid__head-actions, .c3-data-grid__head-action,
+//           .c3-data-grid__cell
+// Tokens: --c3-style-*. No raw hex.
+// SCSS owns the surface, cell padding, row/column borders, header/cell typography
+// colors, and the row hover/selected + header-action states.
+
+// Toolbar band above the grid: search slot + action group. Owns the bottom
+// border that separates the toolbar from the header row.
+.c3-data-grid-toolbar {
+  // Figma Row/Action (43967-24362 / 43967-24419): p-16 all sides → a 64px band
+  // (16 + 32px controls + 16). Its bottom rule is an INSIDE stroke that takes no
+  // layout space, while a CSS border adds 1px — so the bottom padding gives that
+  // pixel back (16 − 1) to land on Figma's exact 64px with controls at y 16–48.
+  padding: var(--c3-style-spacing-16);
+  padding-bottom: calc(var(--c3-style-spacing-16) - 1px);
+  background-color: var(--c3-style-basic-bg-primary);
+  border-bottom: 1px solid var(--c3-style-basic-border-border);
+}
+
+// Bulk mode — Figma Row/Action `Bulk Action=yes` (43967-24419): the band turns
+// bg-secondary, items sit 8px apart (spacing-2), and the "N Selected" label is
+// C3 Regular/Label/L2 in fg-primary. The bulk actions are ghost md buttons, 8px apart.
+.c3-data-grid-toolbar--bulk {
+  gap: var(--c3-style-spacing-8);
+  background-color: var(--c3-style-basic-bg-secondary);
+}
+
+.c3-data-grid-toolbar__count {
+  color: var(--c3-style-basic-fg-primary);
+  white-space: nowrap;
+}
+
+.c3-data-grid-toolbar__bulk-actions {
+  gap: var(--c3-style-spacing-8);
+}
+
+// Search box in the action row (Figma Row/Action Search Input = 280px):
+// width 280px max — it may shrink when the row is tight, never grows past 280.
+// Same rule in default, quick-filter, and bulk mode.
+.c3-data-grid-toolbar__search-box {
+  flex: 0 1 280px;
+  width: 280px;
+  max-width: 280px;
+  min-width: 0;
+}
+
+// Quick filters slot (Figma Row/Action "Quick Filters": flex-1, overflow-clip).
+// Controls that don't fit are CLIPPED at the slot edge — they never run under
+// the action group. 2px inset padding keeps a control's focus ring visible.
+.c3-data-grid-toolbar__quick-filters {
+  overflow: hidden;
+  padding: 2px;
+  margin: -2px;
+}
+
+// DataGridQuickFilters' hidden measuring layer (expanded widths + More button).
+.c3-data-grid-quick-filters__measure {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  gap: var(--c3-style-spacing-8);
+  width: max-content;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+// Header filter popover (Figma Popover instance 52566-7556): 280px wide. Padding
+// comes from the PopoverSurface (size=sm → p-12) composed inside; the 16px gap
+// between "Filter by", "Condition"/"Values" and the actions is the Container
+// slot's (I52566:7556;48926:102782), set on the body. Surface/border/shadow
+// come from .popover-content (bg-overlay, 6px radius, shadow-default-lg).
+.c3-data-grid-filter-popover__content {
+  width: 280px;
+}
+
+.c3-data-grid__scroll {
+  width: 100%;
+  overflow-x: auto;
+
+  // Focusable only while it overflows (data-grid.tsx). Inset outline, not a
+  // box-shadow: the wrapper is flush to the Container edges (an outset ring is
+  // clipped) and the table's background would paint over an inset shadow.
+  &:focus-visible {
+    outline: 2px solid var(--c3-style-shadow-ring-accent);
+    outline-offset: -2px;
+  }
+}
+
+// Grid top edge. Figma `Table (Grid) Base` (main 2431:131273) strokes its TOP
+// edge only (1px basic/border/border, strokeAlign INSIDE), on the outer frame —
+// ABOVE Row/Action (toolbar) and Row/Filter Result. In code those bands are
+// siblings rendered before the grid's scroll wrapper, so the line goes on
+// whichever band comes FIRST; a band that follows another drops it (the
+// previous band's bottom border already separates them — keeping both would
+// draw a 2px seam).
+// Painted as an inset box-shadow, not `border-top`: Figma's inside stroke takes
+// NO layout space (header row stays at y=0), a CSS border would push it 1px.
+// For the grid itself it sits on the <table> (the scroll wrapper's own shadow
+// would be covered by the table's bg-primary).
+.c3-data-grid-toolbar,
+.c3-data-grid-filter-result,
+.c3-data-grid__scroll > .c3-data-grid {
+  box-shadow: inset 0 1px 0 var(--c3-style-basic-border-border);
+}
+
+.c3-data-grid-toolbar + .c3-data-grid-filter-result,
+.c3-data-grid-toolbar + .c3-data-grid__scroll > .c3-data-grid,
+.c3-data-grid-filter-result + .c3-data-grid__scroll > .c3-data-grid,
+// Directly under a Container header divider (Overflow=on draws a header
+// bottom border) — that divider already is the top edge; don't stack a second.
+// Covers the band as the body's first child, or the first child of the body's
+// first-child wrapper (the common `<div className="flex flex-col">` layout).
+.c3-container--overflow > .c3-container__header + .c3-container__body > .c3-data-grid-toolbar:first-child,
+.c3-container--overflow > .c3-container__header + .c3-container__body > .c3-data-grid-filter-result:first-child,
+.c3-container--overflow > .c3-container__header + .c3-container__body > .c3-data-grid__scroll:first-child > .c3-data-grid,
+.c3-container--overflow > .c3-container__header + .c3-container__body > :first-child > .c3-data-grid-toolbar:first-child,
+.c3-container--overflow > .c3-container__header + .c3-container__body > :first-child > .c3-data-grid-filter-result:first-child,
+.c3-container--overflow > .c3-container__header + .c3-container__body > :first-child > .c3-data-grid__scroll:first-child > .c3-data-grid {
+  box-shadow: none;
+}
+
+.c3-data-grid {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: var(--c3-style-basic-bg-primary);
+  text-align: left;
+
+  // Locked column sizing (DataGrid `columnSizing="lock"`, default): header
+  // widths are pinned after first layout and the table switches to fixed
+  // layout, so sort / filter / search / paging never reflow columns. Content
+  // wider than its locked column is clipped (with a small margin so focus
+  // rings on edit inputs stay visible) instead of bleeding into neighbours.
+  &[data-locked] {
+    table-layout: fixed;
+  }
+
+  &[data-locked] &__head,
+  &[data-locked] &__cell {
+    overflow: clip;
+    overflow-clip-margin: 4px;
+  }
+
+  // ===========================================================================
+  // Header cells — L2/primary label, 8px padding, row baseline border, optional
+  // right column divider.
+  // ===========================================================================
+  &__head {
+    padding: var(--c3-style-spacing-8);
+    color: var(--c3-style-basic-fg-primary);
+    vertical-align: middle;
+    border-bottom: 1px solid var(--c3-style-basic-border-border);
+
+    &[data-align="right"] {
+      text-align: right;
+    }
+
+    &[data-column-border="true"] {
+      border-right: 1px solid var(--c3-style-basic-border-border);
+    }
+  }
+
+  // Edge columns share the container's 16px outer gutter (the toolbar, header,
+  // and footer all sit at spacing-16), so the select/actions columns line up
+  // with the toolbar search + action group above and the pager below. Interior
+  // column spacing stays the 8px set above.
+  &__head:first-child,
+  &__cell:first-child {
+    padding-left: var(--c3-style-spacing-16);
+  }
+
+  &__head:last-child,
+  &__cell:last-child {
+    padding-right: var(--c3-style-spacing-16);
+  }
+
+  // Selection column (checkbox / radio / select-all header): a FIXED-width
+  // column that shrinks to its control and never stretches like a content
+  // column (Figma Cell/Row Selection = fixed 28px). `width:1px` + `white-space:
+  // nowrap` collapses the column to its minimum content width under auto table
+  // layout, so the rest of the width goes to the content columns.
+  &__head[data-select],
+  &__cell[data-select] {
+    width: 1px;
+    white-space: nowrap;
+  }
+
+  &__head-inner {
+    display: flex;
+    align-items: center;
+    gap: var(--c3-style-spacing-2);
+
+    // Figma's header content band is 16px tall; with the head's 8px top/bottom
+    // padding that yields a 32px header row (Row/Header = 32px). The sort/filter
+    // toggle buttons carry a 6px-padded hover box (28px) — allow that box to
+    // overflow this band vertically instead of stretching the row.
+    height: 16px;
+  }
+
+  &__head[data-align="right"] &__head-inner {
+    justify-content: flex-end;
+  }
+
+  &__head-label {
+    flex: 1 0 0;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__head[data-align="right"] &__head-label {
+    text-align: right;
+  }
+
+  &__head-actions {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+  }
+
+  // Column-width sizer: an invisible, zero-height copy of the label + BOTH
+  // action boxes (28px each). It's in-flow, so it sets the column's intrinsic
+  // width to "label + all icons" — the column never resizes as hover-mode icons
+  // collapse/expand (user 2026-10-07); only the label's free space changes.
+  &__head-sizer {
+    display: flex;
+    gap: var(--c3-style-spacing-2);
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    white-space: nowrap;
+  }
+
+  &__head-sizer-action {
+    flex-shrink: 0;
+    width: 28px;
+  }
+
+  // hover mode: when NO action is active and the header isn't hovered /
+  // keyboard-focused, every icon is collapsed — also drop the 2px label↔actions
+  // gap so a right-aligned label sits exactly flush. (A negative margin, not
+  // display:none, so the collapsed buttons stay in the keyboard tab order.)
+  &[data-header-actions="hover"]
+    &__head:not(:hover, :has(:focus-visible))
+    &__head-actions:not(:has([data-active], [data-state="open"])) {
+    margin-inline-start: calc(-1 * var(--c3-style-spacing-2));
+  }
+
+  // Sort / filter toggle — ghost icon button; accent + tinted when active.
+  &__head-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--c3-style-spacing-6);
+    border-radius: var(--c3-style-border-radius-4);
+    color: var(--c3-style-basic-fg-secondary);
+    cursor: pointer;
+    transition: background-color 120ms ease, color 120ms ease;
+
+    svg {
+      width: 1rem;
+      height: 1rem;
+    }
+
+    &:hover {
+      background-color: var(--c3-style-basic-bg-hover);
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 2px var(--c3-style-shadow-ring-accent);
+    }
+
+    &[data-active] {
+      color: var(--c3-style-basic-fg-accent);
+    }
+
+    // Popover open (Figma Toggle/Filter pressed, 52566-7053): bg-pressed fill.
+    &[data-state="open"] {
+      background-color: var(--c3-style-basic-bg-pressed);
+    }
+  }
+
+  // Header icon visibility (Figma Filter frame 52566-8379: inactive sort/filter
+  // icons are not drawn at rest). Default "hover": an inactive icon is
+  // COLLAPSED at rest — zero width, no padding, invisible — so it takes no
+  // space and a right-aligned label sits flush right (user 2026-10-07). Active
+  // icons (sorted / filtered / popover open) always show and push the label
+  // left; on hover the inactive one expands and pushes it left too.
+  // Collapsed (not display:none) so it stays in the tab order: keyboard focus
+  // expands it like hover does.
+  &[data-header-actions="hover"] &__head-action:not([data-active], [data-state="open"]) {
+    width: 0;
+    padding: 0;
+    overflow: hidden;
+    opacity: 0%;
+  }
+
+  // Reveal on header hover, or when a KEYBOARD user tabs into the header
+  // (:has(:focus-visible)). Not plain :focus-within: after a mouse click the
+  // clicked sort/filter button keeps focus, which would leave BOTH icons showing
+  // until the user clicked elsewhere — only the active one should remain.
+  // Special case (user 2026-10-07): while this header's filter popover is OPEN,
+  // its sort icon stays visible too, until the popover closes.
+  &[data-header-actions="hover"] &__head:hover &__head-action,
+  &[data-header-actions="hover"] &__head:has(:focus-visible) &__head-action,
+  &[data-header-actions="hover"] &__head:has(&__head-action[data-state="open"]) &__head-action {
+    width: auto;
+    padding: var(--c3-style-spacing-6);
+    overflow: visible;
+    opacity: 100%;
+  }
+
+  // ===========================================================================
+  // Body cells + rows.
+  // ===========================================================================
+  &__cell {
+    // Figma Cell/Main = 8px padding all sides (a single-line cell is 36px:
+    // 20px P2 line-height + 8+8). Taller rows come from taller cell CONTENT
+    // (e.g. an avatar + two text lines → 56px), not extra cell padding.
+    padding: var(--c3-style-spacing-8);
+    color: var(--c3-style-basic-fg-primary);
+
+    // Body-cell text = C3 Regular/Body/P2 (14px/20px, weight 400) — Figma value
+    // cell node 43781-42278 (cellType=Text / Icon Text / Text Combo primary
+    // line). Without this the bare-text cells inherit the ambient 16px/24px and
+    // render 2px too large. Composed children that carry their own type still
+    // win: Link (L2 14/16), Badge/Dot Badge (L3 12), the text-combo secondary
+    // line (P3 12/16, fg-secondary) — each set by its own component/element.
+    font-family: 'Inter Variable', var(--c3-style-font-family-font-family), system-ui, sans-serif;
+    font-size: var(--text-c3-regular-body-p2);
+    font-weight: var(--text-c3-regular-body-p2--font-weight);
+    line-height: var(--text-c3-regular-body-p2--line-height);
+    vertical-align: middle;
+    position: relative;
+
+    &[data-align="right"] {
+      text-align: right;
+    }
+
+    &[data-column-border="true"] {
+      border-right: 1px solid var(--c3-style-basic-border-border);
+    }
+  }
+
+  // Cell content wrapper — a flex row that vertically centers content (Figma
+  // cells are `flex items-center`). This is what actually centers inline
+  // controls; the <td>'s `vertical-align: middle` alone leaves a bare checkbox
+  // ~4px high and inline badges ~2px low (inline baseline math ≠ cell center).
+  &__cell-content {
+    // Positioned so it paints ABOVE the absolutely-positioned edited overlay
+    // (`__cell-edited`, rendered before it) — otherwise plain text in an edited
+    // cell is hidden under the info fill.
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--c3-style-spacing-2);
+    min-width: 0;
+  }
+
+  &__cell[data-align="right"] &__cell-content {
+    justify-content: flex-end;
+  }
+
+  // Edited cell (Figma Cell/Main `edited`): an info-tinted fill behind the
+  // content plus an 8px corner indicator at the top-right (bg-info surface,
+  // fg-info corner — detached fills in Figma; mapped to the info role tokens).
+  &__cell-edited {
+    position: absolute;
+    inset: 0;
+    background-color: var(--c3-style-basic-bg-info);
+    pointer-events: none;
+
+    &::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: var(--c3-style-spacing-8);
+      height: var(--c3-style-spacing-8);
+      background-color: var(--c3-style-basic-bg-info-inverse);
+      clip-path: polygon(100% 0, 0 0, 100% 100%);
+    }
+  }
+
+  // Nested-row disclosure (Figma "Level Spacing" + "Toggle/Collapse"): an inline
+  // chevron affordance placed first inside a cell; `data-level` indent is set
+  // inline. Chevron rotates 90° when expanded.
+  &__expand {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    min-width: 1rem;
+
+    // Cell/Main gap between Level Spacing and the name (nested rows, 48870-54286).
+    margin-right: var(--c3-style-spacing-8);
+    vertical-align: middle;
+  }
+
+  &__expand-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--c3-style-basic-fg-primary);
+    cursor: pointer;
+    border-radius: var(--c3-style-border-radius-4);
+    transition: transform 120ms ease, background-color 120ms ease;
+
+    svg {
+      width: 1rem;
+      height: 1rem;
+    }
+
+    &:hover {
+      background-color: var(--c3-style-basic-bg-hover);
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 2px var(--c3-style-shadow-ring-accent);
+    }
+
+    &[data-expanded] svg {
+      transform: rotate(90deg);
+    }
+  }
+
+  &__expand-spacer {
+    display: inline-block;
+    width: 1rem;
+    height: 1rem;
+  }
+
+  &__body &__row {
+    border-bottom: 1px solid var(--c3-style-basic-border-border);
+    transition: background-color 120ms ease;
+
+    // The LAST body row drops its own bottom rule so it never stacks a second
+    // 1px line against whatever closes the grid (the Container frame's bottom
+    // edge, or a Container __footer's border-top when a pager/footer follows).
+    // Figma's Table (Grid) Base shows ONE divider there: the last Row/Main's
+    // Row Border coincides with the next band (Row/Pagination has no own top
+    // border). Keeping it here produced a doubled ~2px seam above the pager.
+    &:last-child {
+      border-bottom: none;
+    }
+
+    &:hover {
+      background-color: var(--c3-style-basic-bg-hover);
+    }
+
+    // Figma's Row/Main "Selected" fill is a neutral gray (--basic-bg-hover /
+    // opacity-primary-05, ~rgb(242,242,242) over white), NOT an accent tint —
+    // verified against node 43926-10857 (detached fill, sampled from the
+    // assembled table screenshot). The accent fill (--basic-bg-selected) is
+    // Figma's separate "Clicked" overlay, which this grid does not model.
+    &[data-selected] {
+      background-color: var(--c3-style-basic-bg-hover);
+    }
+  }
+
+  // Zebra striping (Figma Row/Main `zebra`): every EVEN body row gets a
+  // --basic-bg-page fill. Hover/selected still win (declared after / higher
+  // specificity via :hover). Opt in with <DataGrid zebra>.
+  &[data-zebra] &__body &__row:nth-child(even):not([data-selected]):not(:hover) {
+    background-color: var(--c3-style-basic-bg-page);
+  }
+
+  // End-of-row actions: visible by default (Figma Row/Main draws Row Actions on
+  // every row). `data-reveal-on-hover` opts into hiding them at rest and
+  // revealing on row hover, when the row is selected, or on keyboard focus-within.
+  &__row-actions {
+    gap: var(--c3-style-spacing-4);
+    transition: opacity 120ms ease;
+  }
+
+  &__row-actions[data-reveal-on-hover] {
+    opacity: 0%;
+  }
+
+  &__body &__row:hover &__row-actions[data-reveal-on-hover],
+  &__body &__row[data-selected] &__row-actions[data-reveal-on-hover],
+  &__body &__row:focus-within &__row-actions[data-reveal-on-hover] {
+    opacity: 100%;
+  }
+}
+
+// Filter-result band (Figma Row/Filter Result 46307-10582): a "Filtered by"
+// label + a wrapping row of removable soft-badge tags. Sits between the toolbar
+// and the header row; carries a bottom border like the toolbar.
+.c3-data-grid-filter-result {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--c3-style-spacing-8);
+  padding: var(--c3-style-spacing-8) var(--c3-style-spacing-16);
+  background-color: var(--c3-style-basic-bg-primary);
+  border-bottom: 1px solid var(--c3-style-basic-border-border);
+
+  &__title {
+    flex-shrink: 0;
+    padding: var(--c3-style-spacing-4) 0;
+    color: var(--c3-style-basic-fg-secondary);
+  }
+
+  &__tags {
+    display: flex;
+    flex: 1 0 0;
+    min-width: 0;
+    flex-wrap: wrap;
+    gap: var(--c3-style-spacing-8);
+  }
+
+  // "Clear All" — Figma 52592-20091: a 24px-tall slot pinned at the row end
+  // (shrink-0), holding a ghost sm button; centered on the 24px pill row.
+  &__clear {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    height: 24px;
+  }
+
+  // A removable filter chip — Figma Soft Badge (Style=Neutral, Size=md,
+  // Shape=Square): fill opacity/neutral/10, L3 label + 12px X both
+  // basic/fg/primary, 4px radius, 6px/8px padding, 2px gap. A pill never grows past the
+  // tags area: `max-width: 100%` + a shrinkable label that truncates with an
+  // ellipsis (the full text is in the pill's Tooltip).
+  &__tag {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--c3-style-spacing-2);
+    max-width: 100%;
+    min-width: 0;
+    padding: var(--c3-style-spacing-6) var(--c3-style-spacing-8);
+    border-radius: var(--c3-style-border-radius-4);
+    background-color: var(--c3-style-opacity-neutral-10);
+    color: var(--c3-style-basic-fg-primary);
+  }
+
+  &__tag-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    border-radius: var(--c3-style-border-radius-2);
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 2px var(--c3-style-shadow-ring-accent);
+    }
+  }
+
+  &__tag-remove {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    // Figma Soft Badge X (I46307:10628;44541:12819): basic/fg/primary.
+    color: var(--c3-style-basic-fg-primary);
+    cursor: pointer;
+    border-radius: var(--c3-style-border-radius-4);
+
+    svg {
+      width: 0.75rem;
+      height: 0.75rem;
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 2px var(--c3-style-shadow-ring-accent);
+    }
+  }
+}
+
+// Nested component area (DataGridDetailRow): a full-width child area under an
+// expanded parent row that holds any component (e.g. a Container + DataGrid
+// with its own columns). Page-tinted inset with an EVEN 16px padding on every
+// side (container spacing; user 2026-10-07 — no extra left indent).
+// No hover tint; keeps the row divider.
+.c3-data-grid__detail-row {
+  background-color: var(--c3-style-basic-bg-page);
+
+  &:hover {
+    background-color: var(--c3-style-basic-bg-page);
+  }
+}
+
+.c3-data-grid__detail-cell {
+  padding: var(--c3-style-spacing-16);
+  border-bottom: 1px solid var(--c3-style-basic-border-border);
+}

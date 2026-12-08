@@ -1,0 +1,97 @@
+// NumberInput — see number-input.tsx for prop API.
+// Tokens: --c3-style-*. No raw hex, no palette, no Themes layer.
+
+.number-input {
+  border-radius: var(--c3-style-border-radius-4);
+  background-color: var(--c3-style-basic-bg-primary);
+  border: 1px solid var(--c3-style-basic-border-input);
+  transition: box-shadow 120ms ease, border-color 120ms ease;
+
+  // Hover overlay — matches Input's hover: translucent token stacked over the
+  // frame bg via background-image so the bg is preserved.
+  &:hover:not(:has(:disabled)) {
+    background-image: linear-gradient(
+      var(--c3-style-basic-bg-hover),
+      var(--c3-style-basic-bg-hover)
+    );
+  }
+
+  // Focus ring applies on all appearances (default/success/danger).
+  &:focus-within {
+    box-shadow: 0 0 0 2px var(--c3-style-shadow-ring-accent);
+  }
+
+  &--appearance-success {
+    border-color: var(--c3-style-basic-bg-success-inverse);
+  }
+
+  &--appearance-danger {
+    border-color: var(--c3-style-basic-bg-danger-inverse);
+  }
+
+  &:has(:disabled) {
+    opacity: 50%;
+    cursor: not-allowed;
+  }
+
+  &__stepper {
+    border-radius: 0;
+  }
+
+  // Inner <Input> renders a wrapper div + bare <input>. We want the wrapper
+  // to disappear (no border, no radius, no focus ring) so the outer frame
+  // owns those. Text + placeholder colors still come from .input / .input__field.
+  &__field {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+
+    &:focus-within {
+      box-shadow: none;
+    }
+  }
+
+  // Value Type=Integer (Figma 43536:2663): steppers flank a centered field.
+  // The field carries BOTH left + right hairline separators so each of the
+  // three segments reads as divided.
+  //
+  // The hairlines exist only to divide field from steppers, so they are scoped
+  // to `--steppers`. In Figma (43536:2110) they are the Input frame's OUTSIDE
+  // stroke inside a clipping root: with Increment Buttons=false the Input fills
+  // the frame and those strokes are clipped away, leaving ONE border. Drawing
+  // them without steppers doubles the frame's left/right edge to 2px.
+  &--integer#{&}--steppers &__field {
+    border-left: 1px solid var(--c3-style-basic-border-input);
+    border-right: 1px solid var(--c3-style-basic-border-input);
+  }
+
+  // Value Type=Float / Others (Figma 51471:9038): right-aligned field, then
+  // both steppers grouped on the right split by ONE vertical hairline. The
+  // field carries only its RIGHT hairline (the field↔stepper divider); the
+  // inter-stepper divider is the __divider element below.
+  &--float#{&}--steppers &__field {
+    border-right: 1px solid var(--c3-style-basic-border-input);
+  }
+
+  &--float &__field {
+    // Figma float Input frame gaps the unit↔value at spacing-1 (4px), not the
+    // Input base gap (spacing-8 / 8px).
+    gap: var(--c3-style-spacing-4);
+  }
+
+  // Inter-stepper vertical hairline (Figma "Separator", --basic-border-border).
+  // Only rendered in the float layout, between the − and + steppers.
+  &__divider {
+    align-self: stretch;
+    width: 1px;
+    flex: none;
+    background-color: var(--c3-style-basic-border-border);
+  }
+
+  // Unit slots (float only) — Figma renders the "Unit" text in fg-secondary
+  // even when the value itself is fg-primary.
+  &__unit {
+    color: var(--c3-style-basic-fg-secondary);
+    white-space: nowrap;
+  }
+}

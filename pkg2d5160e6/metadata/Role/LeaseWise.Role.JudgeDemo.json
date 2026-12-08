@@ -1,0 +1,24 @@
+{
+  "id": "LeaseWise.Role.JudgeDemo",
+  "permissions": [
+    "allow:LwStudent:read:",
+    "allow:LwSchedule:read:",
+    "allow:LwClassMeeting:read:",
+    "allow:LwListing:read:",
+    "allow:LwCampusBuilding:read:",
+    "allow:LwMarketRentBenchmark:read:",
+    "allow:LeaseDocument:read:",
+    "allow:LeaseClause:read:",
+    "allow:LeaseFinding:read:",
+    "allow:LeaseRule:read:",
+    "allow:LwMatchRequest:read:",
+    "allow:LwMatchRequest:write:",
+    "allow:LwMatchResult:read:",
+    "allow:LwCommuteProfile:read:",
+    "allow:LwAgentRun:read:",
+    "allow:ZoneTravelFallback:read:",
+    "allow:LwTravelTimeStat:read:",
+    "allow:LwTransitStop:read:",
+    "allow:CommuteCalculator:write:"
+  ]
+}

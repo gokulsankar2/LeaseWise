@@ -1,0 +1,27 @@
+/**
+ * GoogleRoutesClient — thin REST wrapper over the Google Routes API
+ * `computeRoutes` endpoint (`routes.googleapis.com/directions/v2:computeRoutes`).
+ *
+ * The base URL is configured once by {@link #ensureConfigured}; every call
+ * passes the API key as the `X-Goog-Api-Key` header (read fresh from
+ * {@link GoogleRoutesConfig} by the caller) rather than relying on the REST
+ * mixin's built-in auth slot, since Google's header name does not match the
+ * platform's default `Authorization` convention.
+ */
+type GoogleRoutesClient mixes REST {
+  /**
+   * Calls Google's `computeRoutes` endpoint. `requestBody` is the full JSON
+   * payload (origin/destination lat-lng, travelMode, routingPreference,
+   * arrivalTime or departureTime, computeAlternativeRoutes). The field mask
+   * header limits the response to the fields {@link RoutePlanner} reads.
+   */
+  @rest(uri='directions/v2:computeRoutes', method='POST', contentType='application/json')
+  computeRoutes: abstract function(
+    @rest(header=true, headerName='X-Goog-Api-Key') apiKey: !string,
+    @rest(header=true, headerName='X-Goog-FieldMask') fieldMask: !string,
+    requestBody: !json
+  ): HttpResponse
+
+  /** Sets the Google Routes base URL once; safe to call repeatedly (idempotent). */
+  ensureConfigured: function() js
+}

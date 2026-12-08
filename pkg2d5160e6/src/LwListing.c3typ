@@ -1,0 +1,104 @@
+/**
+ * LwListing — a rental apartment listing in the Ann Arbor area.
+ *
+ * Records are ingested from RentCast (source="live_api"), user-pasted imports
+ * (source="user_upload"), or the sample seed file (source="sample_seed").
+ * The {@link #displayBadge} field drives the LIVE / USER / SAMPLE badge in the
+ * UI; it is never shown without a source label.
+ *
+ * Price sanity flags ({@link #priceFlag}) are computed at ingest time by
+ * comparing against {@link LwMarketRentBenchmark} and the local median.
+ */
+entity type LwListing {
+  /** External listing identifier from the source (e.g. RentCast listing_id). */
+  externalId: string
+
+  /** Display title, e.g. "2BR near Kerrytown". */
+  title: string
+
+  /** Human-readable address (may be approximate for SAMPLE records). */
+  addressDisplay: string
+
+  /** Zone identifier from zone_travel_fallback.json (nullable). */
+  zoneId: string
+
+  /** WGS-84 latitude (null until geocoded). */
+  lat: float
+
+  /** WGS-84 longitude (null until geocoded). */
+  lng: float
+
+  /** Number of bedrooms. */
+  bedrooms: int
+
+  /** Number of bathrooms. */
+  bathrooms: float
+
+  /** Total monthly rent in US dollars. */
+  rentTotalMonthly: float
+
+  /** Per-person monthly rent (rentTotalMonthly / occupants). */
+  rentPerPersonMonthly: float
+
+  /** Security deposit amount. */
+  securityDeposit: float
+
+  /** One-time fees as a JSON blob (application, admin, etc.). */
+  feesOneTimeJson: string
+
+  /** Monthly fees as a JSON blob (parking, utility admin, etc.). */
+  feesMonthlyJson: string
+
+  /** Amenities as a comma-separated list. */
+  amenities: string
+
+  /** Utilities included as a comma-separated list. */
+  utilitiesIncluded: string
+
+  /** Estimated per-person monthly utility cost. */
+  estUtilitiesPerPersonMonthly: float
+
+  /** Lease term in months. */
+  leaseTermMonths: int
+
+  /** Available from date. */
+  availableFrom: datetime
+
+  /** Whether a lease or lease template for this property has been analyzed. */
+  leaseTemplateAnalyzed: boolean
+
+  /**
+   * Price flag computed at ingest: above_market, suspiciously_low, or null (normal).
+   * Above-market threshold: > 1.25 × HUD FMR or > 1.3 × local median.
+   * Suspiciously low: < 0.6 × local median.
+   */
+  priceFlag: string
+
+  /**
+   * Data source: live_api, user_upload, or sample_seed.
+   */
+  source: !string
+
+  /** Detailed provenance metadata. */
+  provenance: !string
+
+  /**
+   * UI display badge: LIVE, USER, or SAMPLE.
+   */
+  displayBadge: !string
+
+  /** True if this is a real listing (false for SAMPLE records). */
+  isRealListing: boolean
+
+  /** Computed True Monthly Cost including utilities, fees, and parking. */
+  trueMonthlyCost: float
+
+  /** Datetime this record was first created. */
+  listedAt: datetime
+
+  /** Datetime of last refresh from source. */
+  refreshedAt: datetime
+
+  /** Snapshots of price/availability history. */
+  snapshots: [LwListingSnapshot](listing)
+}

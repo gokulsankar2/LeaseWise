@@ -97,6 +97,16 @@ interface DemoResetResult {
   reseeded: boolean;
 }
 
+interface CircuitBreakerStateRecord {
+  id: string;
+  sourceName: string;
+  consecutiveFailures: number;
+  state: string;
+  openedAt?: string;
+  lastFailureAt?: string;
+  lastSuccessAt?: string;
+}
+
 export function AdminPage() {
   const { reportError } = useErrorBoundary();
   const [rules, setRules] = useState<LeaseRule[]>([]);
@@ -125,6 +135,7 @@ export function AdminPage() {
 
   const [resetRunning, setResetRunning] = useState(false);
   const [resetResult, setResetResult] = useState<DemoResetResult | null>(null);
+  const [breakerStates, setBreakerStates] = useState<CircuitBreakerStateRecord[]>([]);
 
   const [usageLoading, setUsageLoading] = useState(true);
   const [usage24h, setUsage24h] = useState<AgentUsageSummary | null>(null);
@@ -143,6 +154,18 @@ export function AdminPage() {
       reportError(err as Error);
     } finally {
       setUsageLoading(false);
+    }
+  }, [reportError]);
+
+  const refreshBreakerStates = useCallback(async () => {
+    try {
+      const result: FetchResult<CircuitBreakerStateRecord> = await c3Call('CircuitBreakerState', 'fetch', null, [{
+        limit: 20,
+        include: 'id, sourceName, consecutiveFailures, state, openedAt, lastFailureAt, lastSuccessAt',
+      }]);
+      setBreakerStates(result.objs || []);
+    } catch (err) {
+      reportError(err as Error);
     }
   }, [reportError]);
 
@@ -205,8 +228,9 @@ export function AdminPage() {
     refreshBedrockStatus();
     refreshUsage();
     refreshEvalHistory();
+    refreshBreakerStates();
     return () => { cancelled = true; };
-  }, [reportError, refreshRoutesStatus, refreshBedrockStatus, refreshUsage, refreshEvalHistory]);
+  }, [reportError, refreshRoutesStatus, refreshBedrockStatus, refreshUsage, refreshEvalHistory, refreshBreakerStates]);
 
   const handleSaveKey = async () => {
     if (!apiKeyInput.trim()) {
@@ -392,6 +416,37 @@ export function AdminPage() {
                 <DataSourceRow key={source.name} source={source} />
               ))}
             </div>
+
+            {/* Circuit breakers */}
+            {breakerStates.length > 0 && (
+              <div className="mt-4 rounded-sm border border-border bg-card p-4">
+                <div className="flex items-center gap-2 mb-2">
+                  <Activity className="size-4 text-primary" />
+                  <h3 className="text-sm font-semibold text-foreground">Circuit Breakers</h3>
+                </div>
+                <p className="text-xs text-muted-foreground mb-3">
+                  A source with 3 consecutive failures trips open for 5 minutes — every caller skips
+                  straight to its fallback tier instead of waiting out a timeout on every request.
+                </p>
+                <div className="space-y-1.5">
+                  {breakerStates.map((b) => (
+                    <div key={b.id} className="flex items-center justify-between text-sm rounded-xs bg-muted px-2 py-1.5">
+                      <span className="font-mono text-foreground">{b.sourceName}</span>
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs text-muted-foreground">{b.consecutiveFailures} consecutive failure(s)</span>
+                        <span className={`text-xs font-medium px-1.5 py-0.5 rounded-xs border ${
+                          b.state === 'open'
+                            ? 'bg-[var(--c3-style-basic-bg-danger-subtle)] text-[var(--c3-style-basic-fg-danger)] border-[var(--c3-style-basic-border-danger)]'
+                            : 'bg-[var(--c3-style-basic-bg-success-subtle)] text-[var(--c3-style-basic-fg-success)] border-[var(--c3-style-basic-border-success)]'
+                        }`}>
+                          {b.state}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
             <div className="mt-4 rounded-sm border border-border bg-muted px-4 py-3">
               <p className="text-xs text-muted-foreground">
                 <Shield className="size-3 inline mr-1" />

@@ -3,14 +3,16 @@ var log = Logger.for('RoutePlanner');
 function plan(originLat, originLng, destLat, destLng, arriveByIso, mode, zoneId, destCampus) {
   var distanceMeters = haversineMeters(originLat, originLng, destLat, destLng);
 
-  if (GoogleRoutesConfig.isConfigured()) {
+  if (GoogleRoutesConfig.isConfigured() && !CircuitBreaker.isOpen('google_routes')) {
     try {
       var liveResult = tryLiveRoute(originLat, originLng, destLat, destLng, arriveByIso, mode, distanceMeters);
       if (liveResult) {
+        CircuitBreaker.recordSuccess('google_routes');
         return liveResult;
       }
     } catch (e) {
       log.warn('Google Routes call failed, falling back to zone/estimate tier: {}', e.message);
+      CircuitBreaker.recordFailure('google_routes');
     }
   }
 

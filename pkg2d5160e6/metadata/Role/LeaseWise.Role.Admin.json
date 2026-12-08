@@ -61,6 +61,9 @@
     "allow:LwSavedListing:read:",
     "allow:LwSavedListing:write:",
     "allow:LwSavedListing:delete:",
-    "allow:DemoResetService:write:"
+    "allow:DemoResetService:write:",
+    "allow:CircuitBreaker:read:",
+    "allow:CircuitBreaker:write:",
+    "allow:CircuitBreakerState:read:"
   ]
 }

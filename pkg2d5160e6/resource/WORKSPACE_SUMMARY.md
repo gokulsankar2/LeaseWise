@@ -449,3 +449,63 @@ have visible text alongside any icon, so no changes needed there.
 **Not done**: a full keyboard-nav walkthrough, contrast audit, or a mobile
 layout check (Phase 6 item 6) — this pass only covered the specific
 icon-only-button gap, not the whole accessibility checklist.
+
+## Phase 6 continued — global circuit breakers (+ a real bug they immediately caught)
+
+### New: `CircuitBreaker` / `CircuitBreakerState` (Phase 6 item 1, the part `UsageGuard` doesn't cover)
+`UsageGuard` limits a *student's* call volume; `CircuitBreaker` tracks a
+*source's* health regardless of who's calling. `CircuitBreakerState` is one
+row per source name (`google_routes`, `census_geocoder`, `nominatim`);
+`CircuitBreaker.isOpen(source)` / `.recordSuccess(source)` / `.recordFailure(source)`
+are the only three entry points. 3 consecutive failures trips a source
+open for 5 minutes; after the cooldown, `isOpen` returns `false` once
+(a "half-open" probe) and that call's own record* decides whether it
+re-closes or reopens with a fresh cooldown. Wired into `RoutePlanner.tryLiveRoute`
+(google_routes) and `GeocodingService.geocodeAddress` (census_geocoder,
+nominatim) — both already had a fallback tier; the breaker just stops them
+from attempting a doomed live call on every single request once a source
+is confirmed down. Admin → Data Sources now shows a "Circuit Breakers" card
+(fetches `CircuitBreakerState` directly, same thin-row pattern as
+`LwSavedListing`/`LeaseEvalRun` — no custom read action, avoiding the
+entity-array-return-truncation risk entirely).
+
+**ACL note**: `CircuitBreaker`'s actions are called from `RoutePlanner.plan()`
+(no `@action` itself, so not independently checked) and `GeocodingService.geocodeAddress`
+(is `@action`) — but the ACL check that matters is on `CircuitBreaker`'s
+*own* `@action`s, checked against whichever role is driving the call chain
+at that moment (Student/JudgeDemo via Commute Planner, Admin via the
+geocoding backfill button). Granted `CircuitBreaker:read`+`:write` to all
+three roles; `CircuitBreakerState:read` to Admin only (for the UI panel).
+
+### 🐛 Real bug found and fixed: Google Routes live tier was silently broken
+Testing the breaker immediately tripped `google_routes` open with 3 real
+consecutive failures. Root cause: `GoogleRoutesClient.computeRoutes`'s
+`requestBody: !json` parameter had no `@rest` annotation, so the platform's
+default single-body-param behavior wrapped it as `{"requestBody": {...}}`
+— Google's API responded `400 INVALID_ARGUMENT: Unknown name "requestBody"`.
+**This means every commute calculation since Phase 2 had been silently
+running on the `fallback` tier even though `GoogleRoutesConfig.isConfigured()`
+was `true` and the Admin page said "Connected — commute estimates use live
+tier."** The `try { } catch { fall back }` swallowed the error cleanly, so
+nothing ever surfaced it until a circuit breaker started counting failures.
+**Fix**: added `@rest(doNotUseParameterName=true)` to the `requestBody`
+parameter (`Ann.Rest#doNotUseParameterName`: "Excludes parameter name from
+the request body") — sends the value directly as the raw HTTP body instead
+of wrapping it in a key. Verified with a direct `GoogleRoutesClient.computeRoutes`
+call: now returns a real `200` with actual route data (previously `400`).
+Re-ran `CommuteCalculator.computeForStudentAndListing` end-to-end:
+`dataTier` is now `"live"` with a real `20`-minute transit duration, where
+it was silently `"fallback"` before. **Lesson for next time**: a single
+unannotated `json` body parameter on an outbound `@rest` method gets
+wrapped as `{"<paramName>": <value>}`, not sent raw — use
+`@rest(doNotUseParameterName=true)` whenever the parameter's value IS the
+whole intended body.
+
+### Verified
+- `CircuitBreaker` state machine tested directly: 2 failures stays closed,
+  the 3rd trips it open, a success immediately closes it and resets the
+  counter.
+- `npm run build` clean, no `Pkg.Issue` entries.
+- Ran `DemoResetService.resetJudgeDemo()` afterward to leave the demo
+  account's commute-profile cache clean (the canonical lease and 3 saved
+  listings were untouched, as designed).

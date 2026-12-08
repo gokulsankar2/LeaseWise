@@ -1,0 +1,27 @@
+/**
+ * CircuitBreakerState — per-source failure-tracking row owned by
+ * {@link CircuitBreaker}. One row per external source name
+ * (`google_routes`, `census_geocoder`, `nominatim`). Never written
+ * directly — only through {@link CircuitBreaker#recordSuccess} /
+ * {@link CircuitBreaker#recordFailure}.
+ */
+@db(unique=['sourceName'])
+entity type CircuitBreakerState {
+  /** Source identifier, e.g. "google_routes", "census_geocoder", "nominatim". */
+  sourceName: !string
+
+  /** Consecutive failures since the last success. Reset to 0 on any success. */
+  consecutiveFailures: !int
+
+  /** "closed" (calls allowed) or "open" (calls skipped until the cooldown elapses). */
+  state: !string
+
+  /** When the breaker tripped open (null if currently closed). */
+  openedAt: datetime
+
+  /** Most recent failure, regardless of current state. */
+  lastFailureAt: datetime
+
+  /** Most recent success, regardless of current state. */
+  lastSuccessAt: datetime
+}

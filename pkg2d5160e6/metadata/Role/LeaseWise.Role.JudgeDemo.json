@@ -26,6 +26,8 @@
     "allow:RouterAgent:write:",
     "allow:LwSavedListing:read:",
     "allow:LwSavedListing:write:",
-    "allow:LwSavedListing:delete:"
+    "allow:LwSavedListing:delete:",
+    "allow:CircuitBreaker:read:",
+    "allow:CircuitBreaker:write:"
   ]
 }

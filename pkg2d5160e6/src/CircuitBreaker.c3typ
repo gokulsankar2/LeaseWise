@@ -1,0 +1,43 @@
+/**
+ * CircuitBreaker — a global (cross-student) circuit breaker per external
+ * data source, so a down/degraded dependency stops being hammered with
+ * doomed calls and every caller fails fast into its existing fallback tier
+ * instead of waiting out a timeout on every single request.
+ *
+ * This is deliberately separate from {@link UsageGuard}, which limits a
+ * *student's* call volume regardless of whether the source is healthy.
+ * This type tracks the *source's* health regardless of which student is
+ * calling.
+ *
+ * Usage pattern at every external-call site (see {@link RoutePlanner#tryLiveRoute},
+ * {@link GeocodingService#geocodeAddress}): check {@link #isOpen} BEFORE
+ * attempting the call; call {@link #recordSuccess} / {@link #recordFailure}
+ * immediately after, inside the same try/catch that already exists for the
+ * fallback logic. No new call site needs its own retry/backoff logic — this
+ * type owns all of it.
+ */
+type CircuitBreaker {
+  /** Consecutive failures before a source trips from "closed" to "open". */
+  FAILURE_THRESHOLD: const int = 3
+
+  /** Minutes an open breaker stays open before allowing one retry (half-open). */
+  COOLDOWN_MINUTES: const int = 5
+
+  /**
+   * True if `sourceName`'s breaker is currently open (skip the call, go
+   * straight to fallback). Automatically allows one retry once
+   * {@link #COOLDOWN_MINUTES} has elapsed since it tripped (a "half-open"
+   * probe) — that retry's own {@link #recordSuccess}/{@link #recordFailure}
+   * call decides whether it closes again or reopens with a fresh cooldown.
+   */
+  @action(group+='read')
+  isOpen: function(sourceName: !string): boolean js
+
+  /** Records a successful call: resets the failure count and closes the breaker. */
+  @action(group+='write')
+  recordSuccess: function(sourceName: !string): boolean js
+
+  /** Records a failed call: increments the failure count, tripping the breaker open at {@link #FAILURE_THRESHOLD}. */
+  @action(group+='write')
+  recordFailure: function(sourceName: !string): boolean js
+}

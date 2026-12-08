@@ -14,12 +14,16 @@ type GoogleRoutesClient mixes REST {
    * payload (origin/destination lat-lng, travelMode, routingPreference,
    * arrivalTime or departureTime, computeAlternativeRoutes). The field mask
    * header limits the response to the fields {@link RoutePlanner} reads.
+   * `doNotUseParameterName=true` sends `requestBody`'s value directly as the
+   * HTTP body (Google expects the raw object, not `{"requestBody": {...}}`
+   * — the default single-body-param behavior wraps it in a key named after
+   * the parameter, which Google's API rejects as an unknown field).
    */
   @rest(uri='directions/v2:computeRoutes', method='POST', contentType='application/json')
   computeRoutes: abstract function(
     @rest(header=true, headerName='X-Goog-Api-Key') apiKey: !string,
     @rest(header=true, headerName='X-Goog-FieldMask') fieldMask: !string,
-    requestBody: !json
+    @rest(doNotUseParameterName=true) requestBody: !json
   ): HttpResponse
 
   /** Sets the Google Routes base URL once; safe to call repeatedly (idempotent). */

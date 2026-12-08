@@ -2,38 +2,52 @@ var log = Logger.for('GeocodingService');
 
 function geocodeAddress(address) {
   CensusGeocoderClient.ensureConfigured();
-  try {
-    var censusResp = CensusGeocoderClient.geocodeOneLine(address, 'Public_AR_Current', 'json');
-    var matches = censusResp && censusResp.result && censusResp.result.addressMatches;
-    if (matches && matches.length > 0) {
-      var m = matches[0];
-      return GeocodingService.GeocodeResult.make({
-        lat: m.coordinates.y,
-        lng: m.coordinates.x,
-        source: 'census',
-        matched: true,
-        matchedAddress: m.matchedAddress,
-      });
+  if (!CircuitBreaker.isOpen('census_geocoder')) {
+    try {
+      var censusResp = CensusGeocoderClient.geocodeOneLine(address, 'Public_AR_Current', 'json');
+      var matches = censusResp && censusResp.result && censusResp.result.addressMatches;
+      if (matches && matches.length > 0) {
+        CircuitBreaker.recordSuccess('census_geocoder');
+        var m = matches[0];
+        return GeocodingService.GeocodeResult.make({
+          lat: m.coordinates.y,
+          lng: m.coordinates.x,
+          source: 'census',
+          matched: true,
+          matchedAddress: m.matchedAddress,
+        });
+      }
+      CircuitBreaker.recordSuccess('census_geocoder'); // reachable, just no match for this address — not a source-health failure
+    } catch (e) {
+      log.warn('Census geocoder failed for "{}": {}', address, e.message);
+      CircuitBreaker.recordFailure('census_geocoder');
     }
-  } catch (e) {
-    log.warn('Census geocoder failed for "{}": {}', address, e.message);
+  } else {
+    log.info('Census geocoder circuit breaker open; skipping straight to Nominatim.');
   }
 
   NominatimClient.ensureConfigured();
-  try {
-    var nomResp = NominatimClient.search('LeaseWise/1.0 (U-M student housing app)', address, 'json', 1);
-    if (nomResp && nomResp.length > 0) {
-      var n = nomResp[0];
-      return GeocodingService.GeocodeResult.make({
-        lat: parseFloat(n.lat),
-        lng: parseFloat(n.lon),
-        source: 'nominatim',
-        matched: true,
-        matchedAddress: n.display_name,
-      });
+  if (!CircuitBreaker.isOpen('nominatim')) {
+    try {
+      var nomResp = NominatimClient.search('LeaseWise/1.0 (U-M student housing app)', address, 'json', 1);
+      if (nomResp && nomResp.length > 0) {
+        CircuitBreaker.recordSuccess('nominatim');
+        var n = nomResp[0];
+        return GeocodingService.GeocodeResult.make({
+          lat: parseFloat(n.lat),
+          lng: parseFloat(n.lon),
+          source: 'nominatim',
+          matched: true,
+          matchedAddress: n.display_name,
+        });
+      }
+      CircuitBreaker.recordSuccess('nominatim');
+    } catch (e) {
+      log.warn('Nominatim geocoder failed for "{}": {}', address, e.message);
+      CircuitBreaker.recordFailure('nominatim');
     }
-  } catch (e) {
-    log.warn('Nominatim geocoder failed for "{}": {}', address, e.message);
+  } else {
+    log.info('Nominatim circuit breaker open; no geocoder available for this address.');
   }
 
   return GeocodingService.GeocodeResult.make({ matched: false, source: 'none' });

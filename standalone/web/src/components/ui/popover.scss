@@ -1,0 +1,162 @@
+// Popover — see popover.tsx for the prop API.
+//
+// Two layers:
+//   .popover-content  — the positioning primitive's surface (bg/border/radius/
+//     shadow). Set by PopoverContent; NO inner padding (consumer's job).
+//   .popover-surface  — the structured component set 43813-23546: header/body/
+//     footer chrome with Size (md/sm/xs) × Content Width × Overflow axes. The
+//     surface sits INSIDE .popover-content, so it does NOT repaint bg/border/
+//     radius/shadow — it owns only section padding/gap/rows/dividers (parallels
+//     container.scss / modal.scss).
+// Tokens: --c3-style-*. No raw hex, no palette, no Themes layer.
+
+.popover-content {
+  border-radius: var(--c3-style-border-radius-6);
+  background-color: var(--c3-style-basic-bg-overlay);
+  color: var(--c3-style-basic-fg-primary);
+
+  // Figma component set 43813-23546 uses --basic-border-border (#e5e5e5 light /
+  // zinc-700 dark); kept equal to border-input in both modes (see registry note),
+  // but match the structured component's own token name.
+  // Figma strokes the Popover 1px INSIDE (strokeAlign=INSIDE, e.g. Notification
+  // Tray 46532:27393): the stroke takes NO layout, so the content box is the
+  // full drawn width (512, not 510). Drawn as an inset outline, not a border —
+  // an outline also paints over the sticky header's fill at the top edge, where
+  // an inset box-shadow would be covered by it. Unlayered, so it also beats the
+  // `outline-hidden` utility (Radix focuses the content programmatically; this
+  // 1px stroke stays the only outline, no focus ring).
+  outline: 1px solid var(--c3-style-basic-border-border);
+  outline-offset: -1px;
+  box-shadow: var(--c3-style-shadow-default-lg);
+
+  // Open/close is a KEYFRAME animation (tw-animate `animate-in`/`animate-out` —
+  // fade + zoom), driven independently of CSS transitions. The `duration-100`
+  // utility on this element sets that animation's duration, but it ALSO leaves
+  // `transition-property: all` in effect, so any LAYOUT change (height when the
+  // tray resizes, top when Radix repositions on resize) animates over 100ms —
+  // the background box then lags a few frames behind the content it clips, the
+  // "popover background lagging behind the movement" bug. The enter/exit keyframe
+  // needs no CSS transition, so disable transitions here: resize/reposition is
+  // instant, the open/close animation is untouched.
+  transition-property: none;
+}
+
+// Optional LOOSE content-helper sub-components (the "raw info panel" use case).
+// Wrappers like Listbox/Menu provide their own; the structured surface below
+// supersedes these for the full drawn chrome.
+.popover-header {
+  gap: var(--c3-style-spacing-2);
+}
+
+.popover-description {
+  color: var(--c3-style-basic-fg-secondary);
+}
+
+// ===========================================================================
+// STRUCTURED SURFACE — component set 43813-23546
+// ===========================================================================
+.popover-surface {
+  // The surface fills the PopoverContent box; its corners are clipped by the
+  // .popover-content radius so the Overflow=yes header/footer rules ride the edge.
+  overflow: hidden;
+  border-radius: inherit;
+
+  // -------------------------------------------------------------------------
+  // CONTAINED — Overflow=No, Content Width=Contained: the card is padded; the
+  // header/body/footer share the padding with a per-size gap. (node 43813-23547)
+  // -------------------------------------------------------------------------
+  &--size-md:not(.popover-surface--framed) {
+    gap: var(--c3-style-spacing-16);
+    padding: var(--c3-style-spacing-16);
+  }
+
+  &--size-sm:not(.popover-surface--framed) {
+    gap: var(--c3-style-spacing-12);
+    padding: var(--c3-style-spacing-12);
+  }
+
+  &--size-xs:not(.popover-surface--framed) {
+    gap: var(--c3-style-spacing-8);
+    padding: var(--c3-style-spacing-8);
+  }
+
+  // -------------------------------------------------------------------------
+  // FRAMED — Full-width Content OR Overflow=yes. Card padding → 0; the header
+  // and footer become their own padded rows (node 46187-9328: p-0 card).
+  // -------------------------------------------------------------------------
+  &--framed {
+    gap: var(--c3-style-spacing-0);
+    padding: var(--c3-style-spacing-0);
+
+    .popover-surface__header,
+    .popover-surface__footer,
+    .popover-surface__body {
+      width: 100%;
+    }
+
+    &.popover-surface--size-md {
+      .popover-surface__header,
+      .popover-surface__footer {
+        padding: var(--c3-style-spacing-16);
+      }
+
+      .popover-surface__body {
+        padding: var(--c3-style-spacing-16);
+      }
+    }
+
+    &.popover-surface--size-sm {
+      .popover-surface__header,
+      .popover-surface__footer {
+        padding: var(--c3-style-spacing-12);
+      }
+
+      .popover-surface__body {
+        padding: var(--c3-style-spacing-12);
+      }
+    }
+
+    &.popover-surface--size-xs {
+      .popover-surface__header,
+      .popover-surface__footer {
+        padding: var(--c3-style-spacing-8);
+      }
+
+      .popover-surface__body {
+        padding: var(--c3-style-spacing-8);
+      }
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // OVERFLOW=yes — sticky header + bottom rule, scrolling body, footer top rule
+  // (node 46187-9328: Header sticky border-b, Footer border-t).
+  // -------------------------------------------------------------------------
+  // Figma strokes the header bottom / footer top 1px INSIDE (Notification Tray
+  // Header I46532:27393;46187:9333 is 104 tall with its rule; Footer 46346:6090
+  // 44): drawn as inset shadows so the rule takes no layout, like the surface's
+  // own stroke (.popover-content outline).
+  &--overflow {
+    .popover-surface__header {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background-color: var(--c3-style-basic-bg-overlay);
+      box-shadow: inset 0 -1px 0 var(--c3-style-basic-border-border);
+    }
+
+    .popover-surface__footer {
+      box-shadow: inset 0 1px 0 var(--c3-style-basic-border-border);
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // FULL-WIDTH CONTENT — body runs edge-to-edge (horizontal padding → 0),
+  // overriding the framed per-size body x-padding above. Scoped with both
+  // classes so it out-specifies .popover-surface--framed.popover-surface--size-*.
+  // -------------------------------------------------------------------------
+  &--full-width-content.popover-surface--framed .popover-surface__body {
+    padding-left: var(--c3-style-spacing-0);
+    padding-right: var(--c3-style-spacing-0);
+  }
+}

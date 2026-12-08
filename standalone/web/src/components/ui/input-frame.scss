@@ -1,0 +1,82 @@
+// InputFrame — see input-frame.tsx for prop API and the Figma map.
+// Rebuilt against Figma node 414-12784.
+//
+// Layout: frame stacks Top / body / Bottom / Separator with an 8px gap
+// (Figma spacing-2 = 8px). appearance recolors the label slots to the semantic
+// fg; the required asterisk always stays fg-danger. Disabled fades only the
+// Top and Bottom rows.
+
+.input-frame {
+  // Label text tokens (Figma L3 = fg-primary; sub/helper/counter = fg-secondary).
+  &__label {
+    color: var(--c3-style-basic-fg-primary);
+  }
+
+  &__required {
+    // Figma: the "*" is fg-danger in EVERY state (never recolors on success).
+    color: var(--c3-style-basic-fg-danger);
+  }
+
+  &__info {
+    color: var(--c3-style-basic-fg-secondary);
+  }
+
+  &__subtitle,
+  &__top-right,
+  &__helper,
+  &__counter {
+    color: var(--c3-style-basic-fg-secondary);
+  }
+
+  // Bottom separator (Figma Separator line, 1px basic-border-border).
+  &__separator {
+    background-color: var(--c3-style-basic-border-border);
+  }
+
+  // Settings-horizontal: the top label sits beside the input column and grows
+  // to fill; the input column is a fixed 280px (Figma Inputs width).
+  &--layout-settings-horizontal {
+    .input-frame__top {
+      flex: 1 0 0;
+      min-width: 0;
+    }
+
+    .input-frame__body {
+      width: auto;
+      flex-direction: column;
+    }
+
+    .input-frame__inputs {
+      width: 280px;
+    }
+  }
+
+  // Appearance overrides — Label, Top Right, Bottom Left, Counter recolor to
+  // the semantic fg. The required asterisk is intentionally excluded (stays
+  // fg-danger). The info icon and subtitle keep fg-secondary per Figma.
+  &--appearance-success {
+    .input-frame__label,
+    .input-frame__top-right,
+    .input-frame__helper,
+    .input-frame__counter {
+      color: var(--c3-style-basic-fg-success);
+    }
+  }
+
+  &--appearance-danger {
+    .input-frame__label,
+    .input-frame__top-right,
+    .input-frame__helper,
+    .input-frame__counter {
+      color: var(--c3-style-basic-fg-danger);
+    }
+  }
+
+  // Disabled: Figma fades ONLY the Top and Bottom label rows, not the input.
+  &--disabled {
+    .input-frame__top,
+    .input-frame__bottom {
+      opacity: 50%;
+    }
+  }
+}

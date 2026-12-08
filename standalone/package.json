@@ -1,0 +1,14 @@
+{
+  "name": "leasewise-standalone",
+  "private": true,
+  "version": "1.0.0",
+  "description": "LeaseWise, as a plain Node.js/React app with no C3 AI platform dependency.",
+  "scripts": {
+    "install:all": "npm install --prefix server && npm install --prefix web",
+    "seed": "npm run seed --prefix server",
+    "dev:server": "npm run dev --prefix server",
+    "dev:web": "npm run dev --prefix web",
+    "build": "npm run build --prefix web && npm run build --prefix server",
+    "start": "npm run start --prefix server"
+  }
+}

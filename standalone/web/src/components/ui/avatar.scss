@@ -1,0 +1,143 @@
+// Avatar — see avatar.tsx for the prop API.
+// Block: .avatar
+// Elements: .avatar__image, .avatar__initials, .avatar__icon, .avatar__indicator
+// Modifiers: .avatar--rounded, .avatar--circle, .avatar--active
+// Tokens: --c3-style-*. No raw hex, no palette, no Themes layer.
+//
+// SIZE SCALING (Figma set 323-321): the avatar is size-scalable across 8 sizes
+// (12/16/24/28/32/36/44/52). Every sub-dimension is a fixed ratio of the box, so
+// the size is carried in one custom property `--avatar-size` (set per-size in the
+// .tsx) and every other value is a calc() off it, matching Figma exactly:
+//   radius (Square) = size * 0.25   (Circle = fully round)
+//   border width    = size / 32     (i.e. 1px at the 32 Default)
+//   initials font   = size * 0.375  (12px at 32 = C3 Regular/Label/L3)
+//   icon glyph      = size * 0.625  (20px at 32; Figma insets the icon 18.75%/side)
+//   indicator       = size * 0.5    (16px at 32), pinned to the top-right corner
+//
+// STATES (Figma State axis): Focus = accent border + 2px accent ring;
+// Active (a persistent selected state, via the `active` prop) = accent border;
+// Hover = a bg-hover overlay. SCSS owns size, radius, colors, border, states, and
+// the indicator; Tailwind in the .tsx owns only flex layout.
+
+.avatar {
+  // Default box = the 32 "Default" size; the .tsx overrides --avatar-size per size.
+  --avatar-size: 32px;
+
+  width: var(--avatar-size);
+  height: var(--avatar-size);
+
+  // Placeholder surface for initials/icon types; an <img> covers it completely.
+  background-color: var(--c3-style-deco-slate-bg);
+  color: var(--c3-style-basic-fg-secondary);
+
+  // Neutral border is part of the base component in Figma's Default state
+  // (every variant paints border --basic-border-border) — not an opt-in.
+  // Width scales with size (size / 32 → 1px at 32). Active/Focus recolor it.
+  border: calc(var(--avatar-size) / 32) solid var(--c3-style-basic-border-border);
+
+  &--rounded {
+    // Square shape: radius scales with size (size * 0.25 → 8px at 32).
+    border-radius: calc(var(--avatar-size) * 0.25);
+  }
+
+  &--circle {
+    border-radius: var(--c3-style-border-radius-rounded);
+  }
+
+  // Active (selected/current) — Figma State=Active recolors the border to accent.
+  &--active {
+    border-color: var(--c3-style-basic-border-accent);
+  }
+
+  // Focus (keyboard) — Figma State=Focus: accent border + 2px accent ring
+  // (Shadow Ring/accent rgba(37,99,235,0.6)). Same ring token the rest of the
+  // library uses for focus.
+  &:focus-visible {
+    outline: none;
+    border-color: var(--c3-style-basic-border-accent);
+    box-shadow: 0 0 0 2px var(--c3-style-shadow-ring-accent);
+  }
+
+  // Hover — the Figma "hover" overlay (basic-bg-hover). Only when interactive.
+  &--interactive:hover::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background-color: var(--c3-style-basic-bg-hover);
+    pointer-events: none;
+  }
+
+  // Image fills the avatar and inherits its rounding.
+  &__image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: inherit;
+  }
+
+  // Initials — font scales with size (size * 0.375 → 12px at 32, matching C3
+  // Regular/Label/L3 weight 500). Type token carries the 500 weight.
+  // CENTERING: the cap ink must sit on the box's exact center at every size,
+  // on every host page. The span is a BLOCK box (not flex) trimmed with
+  // `text-box: trim-both cap alphabetic`, so its height == the cap height
+  // (cap top ↔ baseline); the avatar's own inline-flex `items-center
+  // justify-center` then centers the CAPS themselves. Two traps, both hit:
+  //   1. `text-box` applies to block containers only — on a `display:flex`
+  //      span the text lives in an anonymous flex item and the trim is a
+  //      silent no-op, so centering fell back to the font's line-box metrics,
+  //      which differ by host (Vite demo ≈ centered, Storybook docs 1px HIGH).
+  //   2. Do NOT add a translate "optical nudge": a former
+  //      `translateY(size * 0.045)` pushed the ink ~1.3px LOW at 28px.
+  // Measured after the fix (sm/28, Inter "JD", Storybook docs + Vite): ink
+  // center within ±0.05px of the box center. Measure with a baseline probe +
+  // canvas `actualBoundingBox*`, not the Range rect (that's the content area).
+  &__initials {
+    display: block;
+    white-space: nowrap;
+    color: var(--c3-style-basic-fg-primary);
+    text-align: center;
+    font-family: 'Inter Variable', var(--c3-style-font-family-font-family), system-ui, sans-serif;
+    font-weight: var(--text-c3-regular-label-l3--font-weight);
+    font-size: calc(var(--avatar-size) * 0.375);
+    line-height: 1;
+    text-box: trim-both cap alphabetic;
+  }
+
+  // Icon glyph — 62.5% of the box (Figma insets it 18.75% per side → 20px at 32).
+  &__icon {
+    color: var(--c3-style-basic-fg-secondary);
+
+    svg {
+      width: calc(var(--avatar-size) * 0.625);
+      height: calc(var(--avatar-size) * 0.625);
+    }
+  }
+
+  // Modifier dot — 50% of the box (16px at 32), success swatch with a scaled
+  // ring, pinned flush to the top-right corner (Figma: top/right at the corner).
+  &__indicator {
+    position: absolute;
+    top: calc(var(--avatar-size) / -32);
+    right: calc(var(--avatar-size) / -32);
+    width: calc(var(--avatar-size) * 0.5);
+    height: calc(var(--avatar-size) * 0.5);
+    background-color: var(--c3-style-basic-fg-success);
+    border: calc(var(--avatar-size) / 32) solid var(--c3-style-basic-border-border);
+    border-radius: var(--c3-style-border-radius-rounded);
+  }
+}
+
+// Top Nav Bar default — the user avatar in a Top Nav Bar is ALWAYS 28px (sm), per
+// the Top Nav Bar component in Figma (node 4103-4910: the Avatar instance is 28×28
+// in every variant). Enforced here so EVERY top-bar avatar is 28px by default,
+// regardless of the `size` a consumer passes (or omits) on the `Avatar` in the
+// bar's `actions` slot — the one place it's easy to forget. `--avatar-size` is the
+// single lever every avatar dimension derives from, so overriding it resizes the
+// box, border, radius, and initials together. `!important` beats the Avatar's own
+// inline `--avatar-size`. Scoped to the circular user avatar (`[data-shape=circle]`)
+// so a square icon avatar another action might use is untouched; a consumer can
+// still intentionally override with an inline `!important` for a one-off bar.
+.top-nav-bar__global-actions [data-slot="avatar"][data-shape="circle"] {
+  --avatar-size: 28px !important;
+}

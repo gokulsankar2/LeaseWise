@@ -1,0 +1,457 @@
+// Badge — see badge.tsx for prop API.
+// Two blocks live here: .badge (solid/soft/outline text badge) and
+// .badge-indicator (the bare 8px dot used for variant="indicator").
+// Tokens: --c3-style-*. No raw hex, no palette, no Themes layer.
+
+// =============================================================================
+// .badge — text badge: Solid / Soft / Outline × 7 appearances
+// =============================================================================
+
+// `position: relative` (for the hover overlay) sits in the `components` cascade
+// layer, BELOW Tailwind's `utilities` layer, so a caller's `absolute` (e.g. a count
+// badge overlaid on an icon, like the top-bar bell) wins. Unlayered CSS beats every
+// layered rule regardless of specificity, so it can't stay unlayered here.
+@layer components {
+  .badge {
+    position: relative;
+  }
+}
+
+.badge {
+  isolation: isolate;
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+
+  // Elements
+  &__close {
+    border-radius: var(--c3-style-border-radius-2);
+    color: inherit;
+    opacity: 100%;
+    cursor: pointer;
+    transition: opacity 120ms ease;
+  }
+
+  &__close:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--c3-style-shadow-ring-secondary);
+  }
+
+  // Interactive badges (onClick) get a hover/pressed overlay painted over the
+  // base fill — basic/bg/hover = 5% primary, basic/bg/pressed = 10–20% primary.
+  &--interactive::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background-color: transparent;
+    transition: background-color 120ms ease;
+    pointer-events: none;
+  }
+
+  &--interactive:hover::after {
+    background-color: var(--c3-style-basic-bg-hover);
+  }
+
+  &--interactive:active::after {
+    background-color: var(--c3-style-basic-bg-pressed);
+  }
+
+  // --- Variant: SOLID — bold fill + inverse (light) text ---
+  &--solid {
+    &.badge--appearance-primary {
+      background-color: var(--c3-style-basic-bg-tooltip);
+      color: var(--c3-style-basic-fg-inverse);
+    }
+
+    &.badge--appearance-neutral {
+      background-color: var(--c3-style-basic-bg-neutral-inverse);
+      color: var(--c3-style-basic-fg-inverse);
+    }
+
+    &.badge--appearance-accent {
+      background-color: var(--c3-style-basic-bg-accent-inverse);
+      color: var(--c3-style-basic-fg-inverse);
+    }
+
+    &.badge--appearance-info {
+      background-color: var(--c3-style-basic-bg-info-inverse);
+      color: var(--c3-style-basic-fg-inverse);
+    }
+
+    &.badge--appearance-success {
+      background-color: var(--c3-style-basic-bg-success-inverse);
+      color: var(--c3-style-basic-fg-inverse);
+    }
+
+    &.badge--appearance-warning {
+      background-color: var(--c3-style-basic-bg-warning-inverse);
+      color: var(--c3-style-basic-fg-inverse);
+    }
+
+    &.badge--appearance-danger {
+      background-color: var(--c3-style-basic-bg-danger-inverse);
+      color: var(--c3-style-basic-fg-inverse);
+    }
+  }
+
+  // --- Variant: SOFT — subtle tint bg + appearance-colored text ---
+  // primary = white (bg/primary), secondary = light gray (bg/secondary);
+  // both use fg/primary text.
+  &--soft {
+    &.badge--appearance-primary {
+      background-color: var(--c3-style-basic-bg-primary);
+      color: var(--c3-style-basic-fg-primary);
+    }
+
+    // Neutral (was `secondary`): a 10% gray tint, so it reads on white AND on gray
+    // surfaces (design, 2026-10-14). bg-secondary disappeared on bg-secondary.
+    &.badge--appearance-neutral {
+      background-color: var(--c3-style-opacity-secondary-10);
+      color: var(--c3-style-basic-fg-primary);
+    }
+
+    &.badge--appearance-accent {
+      background-color: var(--c3-style-basic-bg-accent);
+      color: var(--c3-style-basic-fg-accent);
+    }
+
+    &.badge--appearance-info {
+      background-color: var(--c3-style-basic-bg-info);
+      color: var(--c3-style-basic-fg-info);
+    }
+
+    &.badge--appearance-success {
+      background-color: var(--c3-style-basic-bg-success);
+      color: var(--c3-style-basic-fg-success);
+    }
+
+    &.badge--appearance-warning {
+      background-color: var(--c3-style-basic-bg-warning);
+      color: var(--c3-style-basic-fg-warning);
+    }
+
+    &.badge--appearance-danger {
+      background-color: var(--c3-style-basic-bg-danger);
+      color: var(--c3-style-basic-fg-danger);
+    }
+  }
+
+  // --- Variant: OUTLINE — soft per-appearance fill + per-appearance border + text ---
+  // Every appearance carries a soft fill (pulled per node from Figma): primary=bg-primary
+  // (white), secondary=bg-secondary, accent/info/success/warning/danger=bg-{appearance}.
+  // Border drawn as an INSET outline (like .badge-indicator) so it does NOT add to the
+  // badge's intrinsic height — matches Figma's inside stroke. Border token varies per
+  // appearance (accent/info use fg-*; success/warning/danger use border-*; primary/secondary
+  // use border-border) — exactly per Figma. See references/tailwind-styling-gotchas.md.
+  &--outline {
+    outline: 1px solid transparent;
+    outline-offset: -1px;
+
+    &.badge--appearance-primary {
+      background-color: var(--c3-style-basic-bg-primary);
+      outline-color: var(--c3-style-basic-border-border);
+      color: var(--c3-style-basic-fg-primary);
+    }
+
+    &.badge--appearance-neutral {
+      background-color: var(--c3-style-opacity-secondary-10);
+      outline-color: var(--c3-style-basic-border-border);
+      color: var(--c3-style-basic-fg-primary);
+    }
+
+    &.badge--appearance-accent {
+      background-color: var(--c3-style-basic-bg-accent);
+      outline-color: var(--c3-style-basic-fg-accent);
+      color: var(--c3-style-basic-fg-accent);
+    }
+
+    &.badge--appearance-info {
+      background-color: var(--c3-style-basic-bg-info);
+      outline-color: var(--c3-style-basic-fg-info);
+      color: var(--c3-style-basic-fg-info);
+    }
+
+    &.badge--appearance-success {
+      background-color: var(--c3-style-basic-bg-success);
+      outline-color: var(--c3-style-basic-border-success);
+      color: var(--c3-style-basic-fg-success);
+    }
+
+    &.badge--appearance-warning {
+      background-color: var(--c3-style-basic-bg-warning);
+      outline-color: var(--c3-style-basic-border-warning);
+      color: var(--c3-style-basic-fg-warning);
+    }
+
+    &.badge--appearance-danger {
+      background-color: var(--c3-style-basic-bg-danger);
+      outline-color: var(--c3-style-basic-border-danger);
+      color: var(--c3-style-basic-fg-danger);
+    }
+  }
+
+  // --- DECORATIVE appearances — the deco-* palette, for categories that carry
+  // no meaning (regions, teams, types). Same shade steps as the semantic soft
+  // badges (700 text on a 100 fill, e.g. fg-success / bg-success):
+  //   soft    → deco-[c]-bg fill + deco-[c]-fg-strong text
+  //   outline → deco-[c]-bg-weak fill + deco-[c]-bg-strong border + deco-[c]-fg-strong text
+  //   solid   → deco-[c]-fg fill + fg-inverse text
+  // Both light and dark values come from the deco tokens; no raw hex.
+  @each $c in "cyan", "indigo", "lime", "orange", "pink", "purple", "rose", "slate", "teal" {
+    &--soft.badge--appearance-#{$c} {
+      background-color: var(--c3-style-deco-#{$c}-bg);
+      color: var(--c3-style-deco-#{$c}-fg-strong);
+    }
+
+    &--outline.badge--appearance-#{$c} {
+      background-color: var(--c3-style-deco-#{$c}-bg-weak);
+      outline-color: var(--c3-style-deco-#{$c}-bg-strong);
+      color: var(--c3-style-deco-#{$c}-fg-strong);
+    }
+
+    &--solid.badge--appearance-#{$c} {
+      background-color: var(--c3-style-deco-#{$c}-fg);
+      color: var(--c3-style-basic-fg-inverse);
+    }
+  }
+
+  // --- Focus ring per appearance (interactive badges; modifier alone) ---
+  &--appearance-primary:focus-visible {
+    box-shadow: 0 0 0 2px var(--c3-style-shadow-ring-primary);
+  }
+
+  &--appearance-neutral:focus-visible {
+    box-shadow: 0 0 0 2px var(--c3-style-shadow-ring-secondary);
+  }
+
+  &--appearance-accent:focus-visible {
+    box-shadow: 0 0 0 2px var(--c3-style-shadow-ring-accent);
+  }
+
+  &--appearance-info:focus-visible {
+    box-shadow: 0 0 0 2px var(--c3-style-shadow-ring-info);
+  }
+
+  &--appearance-success:focus-visible {
+    box-shadow: 0 0 0 2px var(--c3-style-shadow-ring-success);
+  }
+
+  &--appearance-warning:focus-visible {
+    box-shadow: 0 0 0 2px var(--c3-style-shadow-ring-warning);
+  }
+
+  &--appearance-danger:focus-visible {
+    box-shadow: 0 0 0 2px var(--c3-style-shadow-ring-danger);
+  }
+
+  // Disabled (defensive — badges are spans, but asChild may render a control)
+  &:disabled,
+  &[aria-disabled="true"] {
+    pointer-events: none;
+    opacity: 50%;
+  }
+}
+
+// =============================================================================
+// .badge-indicator — bare 8px dot. Fill = basic/fg/{appearance}; a 1px neutral
+// border is drawn OUTSIDE the dot via `outline` (so it doesn't shrink the fill).
+// Figma 323-390 uses basic/fg/neutral for the primary dot (not fg-primary).
+// =============================================================================
+
+.badge-indicator {
+  outline: 1px solid var(--c3-style-basic-border-border);
+  outline-offset: 0;
+
+  &--appearance-primary {
+    background-color: var(--c3-style-basic-fg-neutral);
+  }
+
+  // Figma Indicator / Type=Secondary (45629:6062) fills with basic/bg/neutral
+  // #d4d4d4 — NOT fg-secondary (#737373, the pre-2026-10-05 value, which was drift).
+  &--appearance-neutral {
+    background-color: var(--c3-style-basic-bg-neutral);
+  }
+
+  &--appearance-accent {
+    background-color: var(--c3-style-basic-fg-accent);
+  }
+
+  &--appearance-info {
+    background-color: var(--c3-style-basic-fg-info);
+  }
+
+  &--appearance-success {
+    background-color: var(--c3-style-basic-fg-success);
+  }
+
+  &--appearance-warning {
+    background-color: var(--c3-style-basic-fg-warning);
+  }
+
+  &--appearance-danger {
+    background-color: var(--c3-style-basic-fg-danger);
+  }
+}
+
+// =============================================================================
+// .dot-badge — Figma "Dot Badge": transparent, no fill/border/padding. Leading
+// 8px dot + label. Label is always fg-primary; only the dot is appearance-colored.
+// Dot color tokens pulled per-appearance from the Figma dot nodes (they vary).
+// =============================================================================
+
+.dot-badge {
+  color: var(--c3-style-basic-fg-primary); // label — same for every appearance
+
+  // Figma "Hover" state = Default + 50% opacity (verified accent + primary).
+  &:hover {
+    opacity: 50%;
+  }
+
+  &__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: var(--c3-style-border-radius-rounded);
+  }
+
+  &--appearance-primary &__dot { background-color: var(--c3-style-basic-fg-primary); }
+  &--appearance-neutral &__dot { background-color: var(--c3-style-basic-fg-secondary); }
+  &--appearance-accent &__dot { background-color: var(--c3-style-basic-bg-accent-inverse); }
+  &--appearance-info &__dot { background-color: var(--c3-style-basic-bg-info-inverse); }
+  &--appearance-success &__dot { background-color: var(--c3-style-basic-bg-success-inverse); }
+  &--appearance-warning &__dot { background-color: var(--c3-style-basic-bg-warning-inverse); }
+  &--appearance-danger &__dot { background-color: var(--c3-style-basic-bg-danger-inverse); }
+}
+
+// =============================================================================
+// .dot-outline-badge — Figma "Dot Outline Badge": compact pill, 1px border,
+// leading 8px dot + label (+ optional avatar / closable X). Fill, border, label,
+// and dot are INDEPENDENT per appearance (Figma is inconsistent across styles);
+// every token below was pulled from that appearance's Figma node.
+// =============================================================================
+
+.dot-outline-badge {
+  // No fill in any appearance (design, 2026-10-14): just the 1px border, dot, and
+  // label, so it sits on any surface.
+  // 1px border drawn as an INSET outline (like .badge-indicator / the badge outline
+  // variant) so it does NOT add to the badge's intrinsic height — Figma is 16px.
+  outline: 1px solid transparent;
+  outline-offset: -1px;
+
+  // Figma "Disabled" state = Default + 50% opacity (verified accent + success).
+  &[aria-disabled="true"] {
+    opacity: 50%;
+    pointer-events: none;
+  }
+
+  &__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: var(--c3-style-border-radius-rounded);
+  }
+
+  &__close {
+    color: inherit;
+    cursor: pointer;
+  }
+
+  &--appearance-primary {
+    outline-color: var(--c3-style-basic-border-neutral);
+    color: var(--c3-style-basic-fg-primary);
+    .dot-outline-badge__dot { background-color: var(--c3-style-basic-bg-neutral-inverse); }
+  }
+
+  &--appearance-neutral {
+    outline-color: var(--c3-style-basic-border-border);
+    color: var(--c3-style-basic-fg-primary);
+    .dot-outline-badge__dot { background-color: var(--c3-style-basic-fg-secondary); }
+  }
+
+  &--appearance-accent {
+    outline-color: var(--c3-style-basic-fg-accent);
+    color: var(--c3-style-basic-fg-accent);
+    .dot-outline-badge__dot { background-color: var(--c3-style-basic-bg-accent-inverse); }
+  }
+
+  &--appearance-info {
+    outline-color: var(--c3-style-basic-fg-info);
+    color: var(--c3-style-basic-fg-info);
+    .dot-outline-badge__dot { background-color: var(--c3-style-basic-bg-info-inverse); }
+  }
+
+  &--appearance-success {
+    outline-color: var(--c3-style-basic-border-success);
+    color: var(--c3-style-basic-fg-success);
+    .dot-outline-badge__dot { background-color: var(--c3-style-basic-fg-success); }
+  }
+
+  &--appearance-warning {
+    outline-color: var(--c3-style-basic-border-warning);
+    color: var(--c3-style-basic-fg-warning);
+    .dot-outline-badge__dot { background-color: var(--c3-style-basic-bg-warning-inverse); }
+  }
+
+  &--appearance-danger {
+    outline-color: var(--c3-style-basic-border-danger);
+    color: var(--c3-style-basic-fg-danger);
+    .dot-outline-badge__dot { background-color: var(--c3-style-basic-fg-danger); }
+  }
+}
+
+// =============================================================================
+// .number-badge — circular numeric counter (Figma "Number Badge").
+// filled  = solid appearance fill (basic/fg/*) + inverse text
+// inverse = soft appearance fill (basic/bg/*) + appearance text
+// Layout/size live in badge.tsx (Tailwind); colors here.
+// =============================================================================
+
+.number-badge {
+  transition: background-color 120ms ease, color 120ms ease;
+
+  &--filled {
+    color: var(--c3-style-basic-fg-inverse);
+
+    &.number-badge--appearance-default { background-color: var(--c3-style-basic-fg-secondary); }
+    &.number-badge--appearance-primary { background-color: var(--c3-style-basic-fg-primary); }
+    &.number-badge--appearance-accent { background-color: var(--c3-style-basic-fg-accent); }
+    &.number-badge--appearance-info { background-color: var(--c3-style-basic-fg-info); }
+    &.number-badge--appearance-success { background-color: var(--c3-style-basic-fg-success); }
+    &.number-badge--appearance-warning { background-color: var(--c3-style-basic-fg-warning); }
+    &.number-badge--appearance-danger { background-color: var(--c3-style-basic-fg-danger); }
+  }
+
+  &--inverse {
+    &.number-badge--appearance-default {
+      background-color: var(--c3-style-basic-bg-secondary);
+      color: var(--c3-style-basic-fg-primary);
+    }
+
+    &.number-badge--appearance-primary {
+      background-color: var(--c3-style-basic-bg-primary);
+      color: var(--c3-style-basic-fg-primary);
+    }
+
+    &.number-badge--appearance-accent {
+      background-color: var(--c3-style-basic-bg-accent);
+      color: var(--c3-style-basic-fg-accent);
+    }
+
+    &.number-badge--appearance-info {
+      background-color: var(--c3-style-basic-bg-info);
+      color: var(--c3-style-basic-fg-info);
+    }
+
+    &.number-badge--appearance-success {
+      background-color: var(--c3-style-basic-bg-success);
+      color: var(--c3-style-basic-fg-success);
+    }
+
+    &.number-badge--appearance-warning {
+      background-color: var(--c3-style-basic-bg-warning);
+      color: var(--c3-style-basic-fg-warning);
+    }
+
+    &.number-badge--appearance-danger {
+      background-color: var(--c3-style-basic-bg-danger);
+      color: var(--c3-style-basic-fg-danger);
+    }
+  }
+}

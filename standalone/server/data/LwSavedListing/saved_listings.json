@@ -1,0 +1,5 @@
+[
+  {"id": "seed_saved_001", "student": {"id": "seed_student_judge_demo"}, "listing": {"id": "seed_listing_002"}, "savedAt": "2026-12-05T18:30:00.000Z"},
+  {"id": "seed_saved_002", "student": {"id": "seed_student_judge_demo"}, "listing": {"id": "seed_listing_003"}, "savedAt": "2026-12-06T14:10:00.000Z"},
+  {"id": "seed_saved_003", "student": {"id": "seed_student_judge_demo"}, "listing": {"id": "seed_listing_007"}, "savedAt": "2026-12-07T09:45:00.000Z"}
+]

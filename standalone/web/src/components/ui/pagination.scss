@@ -1,0 +1,121 @@
+// stylelint-disable no-descending-specificity
+// Pagination — see pagination.tsx for the prop API.
+// Block: .pagination
+// Elements: .pagination__controls, .pagination__pages, .pagination__page,
+//           .pagination__per-page, .pagination__per-page-label,
+//           .pagination__per-page-select, .pagination__range
+// Modifiers: .pagination__page--current, .pagination__page--ellipsis
+// Tokens: --c3-style-*. No raw hex.
+// SCSS owns the page-button sizing/padding/colors/states, gaps, and the muted
+// label colors; Tailwind in the .tsx owns flex layout + typography classes.
+
+.pagination {
+  // Figma Full Controls (44752:8178) is flush: Row per Page 0–233, Pagination Label
+  // 233–348, prev at 348. No gap between the three groups.
+  gap: 0;
+
+  &__controls {
+    // Figma: the control buttons (first/prev/pages/more/next/last) sit flush
+    // with no gap — each is its own ghost icon button with internal padding.
+    gap: 0;
+  }
+
+  // The page-number row keeps its buttons snug; Figma "Pages" container is gap-0.
+  &__pages {
+    gap: 0;
+  }
+
+  // A single page-number button: 28px tall, rounded, snug horizontal padding.
+  &__page {
+    position: relative;
+    min-width: var(--c3-style-width-w-28);
+    max-height: var(--c3-style-height-h-28);
+    padding: var(--c3-style-spacing-8) var(--c3-style-spacing-4);
+    border: 1px solid transparent;
+    border-radius: var(--c3-style-border-radius-4);
+    color: var(--c3-style-basic-fg-primary);
+    cursor: pointer;
+    overflow: clip;
+
+    // Hover/pressed are an absolute overlay (Figma nodes 44002:19204/19208 for
+    // the regular button, 44002:19206/19209 for the current chip) — NOT a
+    // background on the element. The overlay sits at inset 0 so it covers the
+    // chip edge-to-edge; because overflow is clipped it also follows the radius.
+    // This applies to the current chip too (Figma gives toggle=on a hover state).
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background-color: transparent;
+      pointer-events: none;
+      transition: background-color 120ms ease;
+    }
+
+    // Pressed keeps --basic-bg-pressed although Figma's Pressed overlays (44002:19208/19209)
+    // are filled basic-bg-hover as of 2026-10-19. Approved: likely a Figma slip, open with design.
+    &:not(.pagination__page--ellipsis):hover::before {
+      background-color: var(--c3-style-basic-bg-hover);
+    }
+
+    &:not(.pagination__page--ellipsis):active::before {
+      background-color: var(--c3-style-basic-bg-pressed);
+    }
+
+    // Figma `Type=Ellipsis (Not Interactable)` (53019:112898): the idle cell with "..."
+    // and no Hover/Pressed layers. A <span>, so it takes no focus or clicks.
+    &--ellipsis {
+      cursor: default;
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 2px var(--c3-style-shadow-ring-accent);
+    }
+
+    // Current page: outlined chip (text weight handled by the .tsx class).
+    &--current {
+      border-color: var(--c3-style-basic-border-border);
+
+      // Figma's current-chip overlay is inset-[-1px] — it extends 1px past the
+      // border-box so the hover/pressed tint covers the 1px border edge-to-edge
+      // (node 44002:19206/19209) rather than stopping inside it.
+      &::before {
+        inset: -1px;
+      }
+    }
+  }
+
+  &__per-page {
+    gap: var(--c3-style-spacing-4);
+  }
+
+  // Compact select trigger (Figma Combobox instance 44752:8214): bordered field + chevron.
+  // px8 / py4, gap 8, 55px wide at "12" (8 + 15 + 8 + 16 + 8). 28px tall like every
+  // other control in the row, so a table footer row is 8 + 28 + 8 = 44px.
+  &__per-page-select {
+    gap: var(--c3-style-spacing-8);
+    height: var(--c3-style-height-h-28);
+    padding: 0 var(--c3-style-spacing-8);
+    background-color: var(--c3-style-basic-bg-input);
+    border: 1px solid var(--c3-style-basic-border-input);
+    border-radius: var(--c3-style-border-radius-4);
+    color: var(--c3-style-basic-fg-primary);
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 2px var(--c3-style-shadow-ring-accent);
+    }
+  }
+
+  &__per-page-label,
+  &__range {
+    color: var(--c3-style-basic-fg-secondary);
+    white-space: nowrap;
+  }
+
+  &__range {
+    padding-inline: var(--c3-style-spacing-8);
+  }
+}

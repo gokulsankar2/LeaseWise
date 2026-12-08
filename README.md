@@ -60,3 +60,9 @@ Find an apartment that fits your budget **and** your class schedule, have AI che
 - All `sample_seed` data is labeled SAMPLE in the UI. Only RentCast listings and listings users import themselves are shown as real.
 - Every legal rule is marked `verify_before_launch`. The summaries are paraphrased from the statutes and benchbook and must be checked against the current text before a production launch.
 - Building coordinates are approximate until the app re-geocodes them.
+
+## Standalone (non-C3) build
+
+`standalone/` is the same app rebuilt as a plain Node.js + React project with
+no C3 AI Platform dependency — a fallback copy you can keep running even
+without access to C3 AI Code. See `standalone/README.md`.

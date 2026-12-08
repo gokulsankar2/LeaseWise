@@ -1,0 +1,58 @@
+// Slider — see slider.tsx for the prop API.
+// Block: .slider-wrapper (icons + value box(es) + .slider)
+// Elements: .slider__track, .slider__range, .slider__thumb, .slider__ticks,
+//           .slider__tick, .slider__tick-dot, .slider__tick-labels, .slider__tick-label
+// Tokens: --c3-style-*. No raw hex.
+
+.slider-wrapper {
+  &[data-size] {
+    width: 100%;
+  }
+
+  // Figma dims the whole component frame at 50% when disabled (node 45164:4628,
+  // opacity-50 on root) — track, thumb, ticks, icons, and the value box alike.
+  &[data-disabled] {
+    opacity: 50%;
+    cursor: not-allowed;
+
+    .slider__thumb {
+      box-shadow: none;
+
+      &:hover,
+      &:focus-visible {
+        box-shadow: none;
+      }
+    }
+
+    // The value box reuses <Input>, which applies its OWN opacity:50% when it
+    // holds a disabled <input>. The wrapper already dims the whole component to
+    // match Figma, so neutralize that inner opacity to avoid a 25% double-dim.
+    .slider-wrapper__value[data-slot="input"] {
+      opacity: 100%;
+    }
+  }
+}
+
+.slider {
+  &__thumb {
+    width: 16px;
+    height: 16px;
+    background-color: var(--c3-style-basic-bg-primary);
+    border: 2px solid var(--c3-style-basic-fg-accent);
+    box-shadow: var(--c3-style-shadow-default-xs); // Figma Shadow/default/xs
+    transition: box-shadow 150ms cubic-bezier(0.4, 0, 0.2, 1);
+
+    &:hover {
+      box-shadow: 0 0 0 2px var(--c3-style-shadow-ring-accent);
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 2px var(--c3-style-shadow-ring-accent);
+    }
+  }
+}
+
+.slider__tick-label {
+  white-space: nowrap;
+}

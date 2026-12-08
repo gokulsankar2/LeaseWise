@@ -1,0 +1,280 @@
+// SideNavPanel — see side-nav-panel.tsx for the prop API.
+// Tokens: --c3-style-*. No raw hex, no palette, no Themes layer, no dark: rules.
+// SCSS owns the surface color, the right rule, the section divider, and the row
+// state colors. Width / padding / layout / typography live in Tailwind utilities
+// in the .tsx.
+//
+// Rows recolor by inherited `color`: the icon (currentColor SVG), the label, and
+// the trailing chevron all follow the row's `color`, so hover / selected need to
+// set it only once — matching side-nav-panel.scss / side-nav-bar.scss.
+//
+// Motion: the rail glides between its expanded (256px) and collapsed (48px)
+// widths using the shared design-system curve — the 200ms "standard" ease
+// `cubic-bezier(0.4, 0, 0.2, 1)`, the same one Tabs uses. Disabled under
+// `prefers-reduced-motion: reduce`.
+
+$c3-motion-duration: 200ms;
+$c3-motion-ease: cubic-bezier(0.4, 0, 0.2, 1);
+
+.side-nav-panel {
+  // WIDTHS live here, not in Tailwind: this project's Tailwind only emits
+  // arbitrary utilities that already existed at scan time, so novel values like
+  // w-[48px] silently produce nothing (see side-nav-bar.scss, which sets width
+  // in SCSS for the same reason). 256px expanded / 48px collapsed are RAW values
+  // — no --c3-style-width-* token reaches either (scale tops out at w-80 / 80px).
+  width: 256px;
+  background-color: var(--c3-style-basic-bg-primary);
+  border-right: 1px solid var(--c3-style-basic-border-border);
+  transition: width $c3-motion-duration $c3-motion-ease;
+
+  // The content that only renders when expanded (labels, header, search) is
+  // clipped rather than allowed to overflow the 48px rail while the width
+  // animates in/out.
+  overflow-x: hidden;
+
+  &--collapsed {
+    width: 48px;
+  }
+
+  // Drag-resize (expanded only): the edge must track the pointer 1:1, so the
+  // width ease is suppressed for the duration of the gesture.
+  &[data-resizing] {
+    transition: none;
+  }
+
+  // First auto-collapse measurement (SideNavPanelAutoCollapse): paint the
+  // right state without animating into it.
+  &[data-settling],
+  &[data-settling] .side-nav-panel__search {
+    transition: none;
+  }
+
+  // Search (Inputs) collapse smoothing. The wrapper stays mounted and collapses
+  // via the CSS grid 1fr→0fr row technique — the canonical way to animate to a
+  // content-driven auto height and back without squish, spill, or a residual
+  // min-size (a flex item's automatic min-height would otherwise pin it open).
+  // Layers: __search (grid animator) → __search-inner (clip, min-h-0) →
+  // __search-pad (holds padding + the field). Padding lives on the innermost
+  // layer so it doesn't impose a min-content floor on the clipped __search-inner,
+  // which is what previously left a ~16px residual. Opacity fades FAST (half the
+  // width duration) so the field is gone before the narrowing panel could
+  // visibly deform it.
+  &__search {
+    display: grid;
+    grid-template-rows: 1fr;
+    opacity: 1;
+    transition:
+      grid-template-rows $c3-motion-duration $c3-motion-ease,
+      opacity calc($c3-motion-duration / 2) $c3-motion-ease;
+  }
+
+  &__search-inner {
+    overflow: clip;
+    min-height: 0;
+  }
+
+  &__search--collapsed {
+    grid-template-rows: 0fr;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  &__section--divider {
+    border-bottom: 1px solid var(--c3-style-basic-border-border);
+  }
+
+  &__section-label {
+    color: var(--c3-style-basic-fg-secondary);
+  }
+
+  // Header title↔subtitle gap = Figma 2px (var(--spacing-05)). The shared Header
+  // main column has no explicit gap, so scope it here for the panel's header only.
+  &__header .header__main {
+    gap: var(--spacing-05);
+  }
+
+  // Collapsible section = Figma "Nav Accordion" (48645-94998): the header title
+  // is C3 Bold/Body/P3 (12/16/500) in fg-primary — not the plain section
+  // label's L3 / fg-secondary. Type comes from text-c3-bold-body-p3 in the .tsx.
+  &__section-label--accordion {
+    color: var(--c3-style-basic-fg-primary);
+  }
+
+  &__section-info,
+  &__section-chevron {
+    color: var(--c3-style-basic-fg-secondary);
+  }
+
+  &__section-header {
+    cursor: default;
+  }
+
+  // Child Navigation Item Group (Figma 45056-947): the nested child column sits
+  // behind a 1px VERTICAL hairline (basic-border-border #e5e5e5) at the 16px
+  // indent, with the children 8px to the right of the line. margin-left places
+  // the line at 16px; border-left is the line; padding-left is the 8px gap.
+  &__group-children {
+    margin-left: var(--c3-style-spacing-16);
+    border-left: 1px solid var(--c3-style-basic-border-border);
+    padding-left: var(--c3-style-spacing-8);
+  }
+}
+
+// Interactive section header (collapsible) is a <button>.
+button.side-nav-panel__section-header {
+  cursor: pointer;
+}
+
+.side-nav-panel-item {
+  // Row box sizes live here for the same tree-shaking reason as the widths
+  // above. Expanded rows are 32px tall; collapsed rows are a fixed 32×32 icon
+  // box. Tokens resolve to 32px.
+  min-height: var(--c3-style-height-h-32);
+  cursor: pointer;
+  color: var(--c3-style-basic-fg-secondary);
+  transition:
+    background-color $c3-motion-duration $c3-motion-ease,
+    color $c3-motion-duration $c3-motion-ease;
+
+  &[data-collapsed] {
+    width: var(--c3-style-width-w-32);
+    height: var(--c3-style-height-h-32);
+    min-height: 0;
+    flex: none;
+  }
+
+  &:hover {
+    background-color: var(--c3-style-basic-bg-hover);
+    color: var(--c3-style-basic-fg-primary);
+  }
+
+  &[data-selected="true"] {
+    background-color: var(--c3-style-basic-bg-selected);
+    color: var(--c3-style-basic-fg-primary);
+  }
+
+  // Parent folder that CONTAINS the current selection (Figma State=Selected on a
+  // Has-Child-Items row, 46148-12746 / 46148-10617): bold fg-primary label +
+  // fg-primary icon/chevron, but NO background fill — that transparent-but-bold
+  // treatment is what distinguishes "a hidden child is selected" from the folder
+  // itself being the target (State=Selected Folder, which gets bg-selected).
+  // Label weight is set in the .tsx (text-c3-bold-body-p2); this sets the color
+  // the icon and chevron inherit. Direct selection wins if both are somehow set.
+  &[data-contains-selected]:not([data-selected="true"]) {
+    color: var(--c3-style-basic-fg-primary);
+  }
+
+  // Pressed (Figma Item state=Pressed, 46148-12732): basic-bg-pressed = 10%
+  // black fill. Applies while the pointer is down; selected takes precedence
+  // (a selected row keeps its accent tint rather than flashing the black fill).
+  &:active:not(:disabled, [data-selected="true"]) {
+    background-color: var(--c3-style-basic-bg-pressed);
+    color: var(--c3-style-basic-fg-primary);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--c3-style-shadow-ring-accent);
+  }
+
+  &:disabled {
+    pointer-events: none;
+    opacity: 50%;
+  }
+}
+
+// Nav swap (SideNavPanelTransition, side-nav-panel-transition.tsx). The wrapper
+// is the region-C box; the incoming nav is in flow, the outgoing nav sits on top
+// in an absolutely positioned, clipped exit layer for one $c3-motion-duration.
+// Only each panel's CONTENT rows animate (header / rail-top / search / tree /
+// footer) — the outgoing panel's surface and right rule are made transparent so
+// the incoming panel's stay steady underneath and the rail never flashes.
+// 12px is a raw value read from the reference recording (no motion token).
+$c3-nav-swap-shift: 12px;
+
+.side-nav-panel-transition {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  height: 100%;
+  min-height: 0;
+
+  &__layer {
+    display: flex;
+    min-height: 0;
+  }
+
+  &__layer--exit {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    overflow: hidden;
+    pointer-events: none;
+
+    .side-nav-panel {
+      background-color: transparent;
+      border-right-color: transparent;
+    }
+  }
+
+  // forward: incoming slides in from the right, outgoing fades in place.
+  &[data-direction="forward"] > &__layer--enter .side-nav-panel > :not([data-slot="side-nav-panel-resize-handle"]) {
+    animation: side-nav-swap-in-shift $c3-motion-duration $c3-motion-ease both;
+  }
+
+  &[data-direction="forward"] > &__layer--exit .side-nav-panel > * {
+    animation: side-nav-swap-out $c3-motion-duration $c3-motion-ease both;
+  }
+
+  // back: outgoing slides out to the right, incoming fades in place.
+  &[data-direction="back"] > &__layer--enter .side-nav-panel > :not([data-slot="side-nav-panel-resize-handle"]) {
+    animation: side-nav-swap-in $c3-motion-duration $c3-motion-ease both;
+  }
+
+  &[data-direction="back"] > &__layer--exit .side-nav-panel > * {
+    animation: side-nav-swap-out-shift $c3-motion-duration $c3-motion-ease both;
+  }
+}
+
+@keyframes side-nav-swap-in {
+  from { opacity: 0; }
+}
+
+@keyframes side-nav-swap-in-shift {
+  from {
+    opacity: 0;
+    transform: translateX($c3-nav-swap-shift);
+  }
+}
+
+@keyframes side-nav-swap-out {
+  to { opacity: 0; }
+}
+
+@keyframes side-nav-swap-out-shift {
+  to {
+    opacity: 0;
+    transform: translateX($c3-nav-swap-shift);
+  }
+}
+
+// Respect the OS "reduce motion" setting: snap between widths / row states.
+@media (prefers-reduced-motion: reduce) {
+  .side-nav-panel,
+  .side-nav-panel__search {
+    transition: none;
+  }
+
+  .side-nav-panel-item {
+    transition: none;
+  }
+
+  // Nav swaps are instant (the exit layer is also dropped on the next tick).
+  .side-nav-panel-transition__layer--exit {
+    display: none;
+  }
+
+  .side-nav-panel-transition .side-nav-panel > * {
+    animation: none !important;
+  }
+}

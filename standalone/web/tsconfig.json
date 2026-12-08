@@ -1,0 +1,41 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "useDefineForClassFields": true,
+    "lib": ["ES2020", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "skipLibCheck": true,
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  },
+  "include": [
+    "src/main.tsx",
+    "src/App.tsx",
+    "src/Interfaces.tsx",
+    "src/c3Action.ts",
+    "src/config/**/*.ts",
+    "src/hooks/**/*.ts",
+    "src/lib/utils.ts",
+    "src/lib/use-controllable-state.ts",
+    "src/lib/use-resize-handle.ts",
+    "src/lib/use-root-theme.ts",
+    "src/lib/css-var.ts",
+    "src/pages/**/*.tsx",
+    "src/components/ErrorBoundary/**/*.tsx",
+    "src/components/SideNav/**/*.tsx",
+    "src/components/RouterChat/**/*.tsx"
+  ],
+  "references": [{ "path": "./tsconfig.node.json" }]
+}

@@ -1,0 +1,68 @@
+[
+  {
+    "id": "seed_meeting_math217_lec",
+    "schedule": {"id": "seed_schedule_judge_demo"},
+    "courseLabel": "MATH 217 LEC",
+    "daysOfWeek": "MO,WE,FR",
+    "startTime": "09:00",
+    "endTime": "09:50",
+    "building": {"id": "seed_bldg_eh"},
+    "rawLocation": "EH 1360",
+    "room": "1360"
+  },
+  {
+    "id": "seed_meeting_eecs281_lec",
+    "schedule": {"id": "seed_schedule_judge_demo"},
+    "courseLabel": "EECS 281 LEC",
+    "daysOfWeek": "MO,WE",
+    "startTime": "10:30",
+    "endTime": "12:00",
+    "building": {"id": "seed_bldg_dow"},
+    "rawLocation": "DOW 1013",
+    "room": "1013"
+  },
+  {
+    "id": "seed_meeting_psych111_lec",
+    "schedule": {"id": "seed_schedule_judge_demo"},
+    "courseLabel": "PSYCH 111 LEC",
+    "daysOfWeek": "TU,TH",
+    "startTime": "09:00",
+    "endTime": "10:30",
+    "building": {"id": "seed_bldg_ah"},
+    "rawLocation": "AH AUD A",
+    "room": "AUD A"
+  },
+  {
+    "id": "seed_meeting_eecs370_lec",
+    "schedule": {"id": "seed_schedule_judge_demo"},
+    "courseLabel": "EECS 370 LEC",
+    "daysOfWeek": "TU,TH",
+    "startTime": "15:00",
+    "endTime": "16:30",
+    "building": {"id": "seed_bldg_bbb"},
+    "rawLocation": "BBB 1670",
+    "room": "1670"
+  },
+  {
+    "id": "seed_meeting_stats250_lab",
+    "schedule": {"id": "seed_schedule_judge_demo"},
+    "courseLabel": "STATS 250 LAB",
+    "daysOfWeek": "WE",
+    "startTime": "16:00",
+    "endTime": "17:30",
+    "building": {"id": "seed_bldg_weiser"},
+    "rawLocation": "WEISER B020",
+    "room": "B020"
+  },
+  {
+    "id": "seed_meeting_eecs281_dis",
+    "schedule": {"id": "seed_schedule_judge_demo"},
+    "courseLabel": "EECS 281 DIS",
+    "daysOfWeek": "FR",
+    "startTime": "11:30",
+    "endTime": "12:30",
+    "building": {"id": "seed_bldg_ggbl"},
+    "rawLocation": "GGBL 1504",
+    "room": "1504"
+  }
+]

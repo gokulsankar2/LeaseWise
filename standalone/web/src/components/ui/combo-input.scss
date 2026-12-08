@@ -1,0 +1,94 @@
+// ComboInput — see combo-input.tsx for prop API.
+// Tokens: --c3-style-*. No raw hex, no palette, no Themes layer.
+//
+// Grounded to Figma "Combo Input" set 414-13265 (size × Filled × State).
+// The frame owns the border + radius + overflow clip; each segment paints the
+// --c3-style-basic-bg-input fill and its own per-size padding; 1px separators
+// (--c3-style-basic-border-border) divide the segments. State recolors the
+// frame bg to --basic-bg-primary and adds a 2px ring (accent/success/danger),
+// matching the Input focus-ring pattern. Disabled fades the whole frame 50%.
+
+.combo-input {
+  border-radius: var(--c3-style-border-radius-4);
+  border: 1px solid var(--c3-style-basic-border-border);
+  background-color: var(--c3-style-basic-bg-primary);
+  transition: box-shadow 120ms ease, border-color 120ms ease;
+
+  // --- Separators between segments (Figma 1px Line, basic-border-border) ---
+  &__separator {
+    background-color: var(--c3-style-basic-border-border);
+  }
+
+  // --- Segments: shared fill + text; per-size padding set below ---
+  &__segment {
+    background-color: var(--c3-style-basic-bg-input);
+    color: var(--c3-style-basic-fg-primary);
+    gap: var(--c3-style-spacing-8);
+  }
+
+  &__field-input,
+  &__select-trigger {
+    background-color: transparent;
+    color: var(--c3-style-basic-fg-primary);
+    outline: none;
+  }
+
+  // The text input placeholder + the select's unselected label read fg-secondary.
+  &__field-input::placeholder {
+    color: var(--c3-style-basic-fg-secondary);
+  }
+
+  // Overflowing placeholder → ellipsis; a typed value still clips (text-overflow.md → Inputs).
+  &__field-input:placeholder-shown,
+  &__field-input::placeholder {
+    text-overflow: ellipsis;
+  }
+
+  &__select-icon {
+    color: var(--c3-style-basic-fg-secondary);
+  }
+
+  // --- Size modifiers — padding + min-height per segment (Figma 414-13265) ---
+  // sm: px 8 / py 4 / h 28 (every sm segment 8/8, 2026-10-16) · md: px 12 / py 6 / h 32
+  // · lg: px 12 / py 8 / h 36.
+  &--size-sm &__segment {
+    padding-block: var(--c3-style-spacing-4);
+    padding-inline: var(--c3-style-spacing-8);
+    min-height: var(--c3-style-height-h-28);
+  }
+
+  &--size-md &__segment {
+    padding-block: var(--c3-style-spacing-6);
+    padding-inline: var(--c3-style-spacing-12);
+    min-height: var(--c3-style-height-h-32);
+  }
+
+  &--size-lg &__segment {
+    padding-block: var(--c3-style-spacing-8);
+    padding-inline: var(--c3-style-spacing-12);
+    min-height: var(--c3-style-height-h-36);
+  }
+
+  // --- Focus ring (Figma State=Focus → Shadow Ring/accent, 2px spread) ---
+  // :focus-within covers a focused field or select trigger inside the frame.
+  &:focus-within {
+    box-shadow: 0 0 0 2px var(--c3-style-shadow-ring-accent);
+  }
+
+  // --- Appearance (semantic) states — 2px ring, frame bg stays white. ---
+  // Figma State=Success / Danger each paint their own ring color; the ring is
+  // persistent (not focus-gated) because the state communicates validation.
+  &--appearance-success {
+    box-shadow: 0 0 0 2px var(--c3-style-shadow-ring-success);
+  }
+
+  &--appearance-danger {
+    box-shadow: 0 0 0 2px var(--c3-style-shadow-ring-danger);
+  }
+
+  // --- Disabled (Figma State=Disabled → opacity 50% on the whole frame). ---
+  &--disabled {
+    opacity: 50%;
+    cursor: not-allowed;
+  }
+}

@@ -1,0 +1,29 @@
+// ActionBar — see action-bar.tsx for the prop API.
+// Block: .action-bar; title block: .action-bar-title
+// Tokens: --c3-style-*. No raw hex, no palette, no Themes layer.
+// SCSS owns the surface color + the bottom hairline + title/subtitle color.
+// Layout / spacing / typography live in Tailwind utilities in the .tsx.
+
+.action-bar {
+  background-color: var(--c3-style-basic-bg-primary);
+  border-bottom: 1px solid var(--c3-style-basic-border-border);
+}
+
+.action-bar-title {
+  &__title {
+    color: var(--c3-style-basic-fg-primary);
+  }
+
+  &__subtitle {
+    color: var(--c3-style-basic-fg-secondary);
+  }
+
+  &__leading,
+  &__edit {
+    color: var(--c3-style-basic-fg-secondary);
+  }
+
+  &__edit {
+    cursor: pointer;
+  }
+}

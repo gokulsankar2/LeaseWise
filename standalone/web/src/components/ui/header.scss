@@ -1,0 +1,34 @@
+// Header — see header.tsx for prop API.
+// Tokens: --c3-style-*. No raw hex, no palette, no Themes layer.
+// SCSS owns color + the per-size title↔subtitle gap.
+// Layout, spacing, typography, and geometry live in Tailwind utilities in the .tsx.
+
+.header {
+  &__title {
+    color: var(--c3-style-basic-fg-primary);
+  }
+
+  &__subtitle {
+    color: var(--c3-style-basic-fg-secondary);
+  }
+
+  &__leading {
+    color: var(--c3-style-basic-fg-primary);
+  }
+
+  &__info {
+    color: var(--c3-style-basic-fg-secondary);
+  }
+
+  // Title↔subtitle gap (the Figma "Headers" frame gap): flush on the compact
+  // sizes, 2px on lg/xl.
+  &--size-sm &__main,
+  &--size-md &__main {
+    gap: var(--c3-style-spacing-0);
+  }
+
+  &--size-lg &__main,
+  &--size-xl &__main {
+    gap: var(--c3-style-spacing-2);
+  }
+}

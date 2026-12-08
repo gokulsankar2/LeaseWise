@@ -6,6 +6,7 @@ import { FindHousingPage } from '@/pages/FindHousing/FindHousingPage';
 import { CheckMyLeasePage } from '@/pages/CheckMyLease/CheckMyLeasePage';
 import { PlanMyCommutePage } from '@/pages/PlanMyCommute/PlanMyCommutePage';
 import { AdminPage } from '@/pages/Admin/AdminPage';
+import { ArchitecturePage } from '@/pages/Architecture/ArchitecturePage';
 
 function App() {
   return (
@@ -19,6 +20,7 @@ function App() {
             <Route path="/lease" element={<CheckMyLeasePage />} />
             <Route path="/commute" element={<PlanMyCommutePage />} />
             <Route path="/admin" element={<AdminPage />} />
+            <Route path="/architecture" element={<ArchitecturePage />} />
           </Routes>
         </ErrorBoundary>
       </main>

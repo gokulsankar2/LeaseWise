@@ -1,4 +1,4 @@
-import { Home, Search, FileText, MapPin, Settings } from 'lucide-react';
+import { Home, Search, FileText, MapPin, Settings, Network } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
 export interface NavItem {
@@ -44,5 +44,12 @@ export const navItems: NavItem[] = [
     path: '/admin',
     icon: Settings,
     description: 'Data sources, rule library, and observability',
+  },
+  {
+    id: 'architecture',
+    label: 'Architecture',
+    path: '/architecture',
+    icon: Network,
+    description: 'Agents, data model, sources, and guardrails at a glance',
   },
 ];

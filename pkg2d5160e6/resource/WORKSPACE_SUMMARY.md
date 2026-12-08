@@ -104,7 +104,7 @@ All in `data/<TypeName>/`:
 - **Phase 3:** ✅ Lease Agent — upload pipeline (`LeaseDocTextExtractor` → PII redaction → `LeaseClauseSplitter` → `LeaseClauseClassifier` vs. `LeaseRule` library), `LeaseChat.ask` grounded Q&A, `LeaseEvalRunner` accuracy gate. Already built end-to-end before this session; this session verified it and prepped the demo (see below). Not yet started: nightly 30-day retention cleanup job (mentioned in docs, no CronJob type found yet — check before relying on it).
 - **Phase 4:** ✅ Housing Match (sample-data slice) — NL search → structured filters → weighted ranking → explain → compare. RentCast live ingestion and HUD FMR live API intentionally NOT built (still `NEEDS_KEY`; `LwMarketRentBenchmark` seed data already covers FY2026 FMR for the price-flag heuristic baked into the sample listings).
 - **Phase 5:** ✅ Unified Assistant (Router) — sample-data slice. Single chat box on the Home page classifies intent and calls the right specialist(s); multi-step plans show a visible step trace; 👍/👎 feedback wired to `LwAgentRun`.
-- **Phase 6:** ⬜ Hardening + staging deploy
+- **Phase 6:** 🚧 In progress — hardening + staging deploy. Done so far: ACL gap fix (HousingMatchEngine/RouterAgent were missing from every role), saved/favorited listings + judge_demo's 3 saved listings, "Reset Demo" admin action, `RUNBOOK.md`, and a one-page `/architecture` view for judges. Not yet done: ops dashboard additions (latency percentiles, eval-score trend, active users), accessibility pass, mobile layout check, and the actual "promote to staging" deploy + scripted smoke test (needs the staging env name/access list from the user first).
 
 ## Phase 5 — Unified Assistant / Router (added 2026-12-08)
 
@@ -316,3 +316,100 @@ Fixed one near-miss retrieval gap by adding more `matchHintsJson` phrases to
 `MI-TRA-NO-MITIGATION` (data-only change, re-upserted live, not yet synced
 back into the `data/LeaseRule/rules.json` seed... actually it was edited in
 place in `data/LeaseRule/rules.json` and merged live).
+
+## Phase 6 — Hardening + staging deploy (in progress, added 2026-12-08 later session)
+
+### ⚠️ Found mid-session: branch silently switched away from `main`
+Git checked-out HEAD moved from `main` to a branch called `nonC3` on its own
+between two of my commands (confirmed via `git reflog` — not something I
+ran). A third branch, `workspace/<uuid>`, also exists. There's also an
+untracked `standalone/` directory at the repo root (a separate web+server
+project, unrelated to `pkg2d5160e6`) — almost certainly what the `nonC3`
+branch is for, and almost certainly the other concurrent session's work
+(see the earlier "concurrent editing" note). **Always run `git branch
+--show-current` immediately before committing** — don't assume you're still
+on `main` just because you were a few commands ago. If you find yourself on
+`nonC3` (or anything but `main`) with a real commit on it,
+`git checkout main && git cherry-pick <sha>` recovers cleanly. Left
+`standalone/` and the extra branches alone — not mine to touch.
+
+### New: saved/favorited listings
+- `LwSavedListing` entity (student × listing, `@db(unique=['student, listing'])`
+  **composite** index as a single comma-joined string at the type level —
+  `unique=['student','listing']` as two separate field names would create
+  two separate unique indexes instead, not what "composite" means here).
+  Reciprocal collections added: `LwStudent.savedListings`, `LwListing.savedBy`.
+- No custom service type — the frontend calls the standard `create`/`remove`
+  CRUD actions directly (per `c3-crud` convention for a thin join row).
+- `FindHousingPage.tsx`: heart-icon `SaveButton` on every listing card
+  (browse grid + ranked results), plus a "Saved (N)" filter chip in the
+  header that hides everything else.
+- Seeded `data/LwSavedListing/saved_listings.json` — 3 rows for
+  `seed_student_judge_demo` (Kerrytown, Burns Park, Lower Town/Broadway),
+  satisfying the Phase 6 judge_demo-preload spec item.
+
+### New: `DemoResetService.resetJudgeDemo()` ("Reset Demo" admin action)
+Deletes `LwMatchRequest`/`LwMatchResult` and `LwCommuteProfile` rows for
+`seed_student_judge_demo`, deletes any `LeaseDocument` **except** one whose
+`originalFilename` starts with `ParkPlaza_34` (the one canonical,
+already-LLM-analyzed demo lease — not cheaply regenerable, so never
+deleted), then calls `C3.pkg().upsertAllSeed()` to restore the student
+profile/schedule/saved-listings to their shipped values. Wired into Admin →
+Data Sources as a "Reset Demo" card with a `window.confirm` guard. Verified
+via `runJsOnLiveApp`: injected 1 fake match request + used the 9 stale
+commute profiles already sitting in the DB from earlier testing as a live
+test — reset correctly deleted all 10 while preserving the 1 canonical
+lease doc and all 3 saved listings.
+
+### ACL gap fixed (flagged in an earlier session, now fixed)
+`HousingMatchEngine` and `RouterAgent` had **zero** permission entries in
+any of the three `metadata/Role/*.json` files, despite being core,
+user-facing features. Added `read`+`write` / `write` respectively to
+Student, JudgeDemo, and Admin. Also added `LwSavedListing` (read/write/delete)
+to all three, and `DemoResetService:write` to Admin only. Swept every
+`c3Call(...)` site in `ui/react/src` against the three role files afterward
+to confirm no other gaps exist.
+
+### Also fixed: stray corruption in `scripts/generate_seed_data.py`
+Found an uncommitted, unexplained stray `ontinu` inserted mid-line (broke
+Python syntax). Not something I typed; reverted with `git checkout --` since
+it was pure corruption with no intentional content. If this recurs, it may
+be worth asking whoever/whatever is concurrently editing this workspace
+about it.
+
+### New: `RUNBOOK.md` (repo root)
+Deploy / upgrade / rollback (via `env.upgradeAppById`, not stop+reconfigure)
+/ key rotation (points at the existing secure Admin fields, never a config
+file) / per-external-source outage playbook (what falls back automatically
+vs. what still needs a human) / the Phase 6 scripted smoke test script
+(login → commute → lease upload → match → router multi-step) / how to use
+"Reset Demo" between runs / who-can-do-what role summary.
+
+### New: `/architecture` one-page view for judges
+`ArchitecturePage.tsx`, new nav item (last position, `Network` icon).
+**Deliberately zero backend calls** — purely static — so it loads instantly
+with no spinner, matching the master prompt's "show judges for 20 seconds"
+framing. Four sections: Agents (Router/Housing Match/Lease/Commute, each
+with trigger + types it calls + one-line behavior note), Data model (types
+grouped into Housing/Lease/Commute/Platform columns), External data sources
+(condensed status+fallback table, points to `RUNBOOK.md` for detail), and
+Guardrails (PII redaction, UsageGuard quotas, the eval deploy gate, role ACLs).
+**UI-verified** (not just backend-verified) via Playwright with 0 console
+errors and the full expected content confirmed in the snapshot — the first
+fully-clean UI verification this project has had, precisely because the
+page makes no `c3Call` at all and so can't hit the recurring Playwright-session
+401/flaky-auth issue documented earlier in this file.
+
+### Still not done this pass (Phase 6 items remaining)
+- Ops dashboard: agent latency p50/p95 (have raw `LwAgentRun.latencyMs`,
+  not yet aggregated into percentiles), eval-score trend over time (no
+  history stored — `LeaseEvalRunner` results aren't persisted anywhere,
+  only returned to the caller), active-user count.
+- Accessibility pass (keyboard nav, contrast, screen-reader labels) and a
+  mobile layout check — not started.
+- "Promote to staging, run the eval gate, then the scripted smoke test" —
+  needs the user's staging env name + who should get access first (the
+  master prompt's own Phase 6 prompt says to ask for this before building);
+  not done pending that answer.
+- Global circuit breakers per external source (per-student quotas exist via
+  `UsageGuard`; no cross-student/global breaker yet).

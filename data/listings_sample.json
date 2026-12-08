@@ -1,0 +1,902 @@
+{
+  "note": "SYNTHETIC listings for development and demo fallback only. Not real properties. Display with the SAMPLE badge.",
+  "listings": [
+    {
+      "listing_id": "SAMPLE-001",
+      "title": "SAMPLE 5BR near South U / East U",
+      "address_display": "1300 block of E University Ave (sample)",
+      "zone_id": "SOUTH_U",
+      "lat": 42.274686,
+      "lng": -83.733899,
+      "bedrooms": 5,
+      "bathrooms": 2,
+      "rent_total_monthly": 8600,
+      "rent_per_person_monthly": 1720,
+      "security_deposit": 10750,
+      "fees_one_time": {
+        "application": 0,
+        "admin": 250
+      },
+      "fees_monthly": {
+        "parking": null,
+        "utility_admin": 0
+      },
+      "utilities_included": [],
+      "est_utilities_per_person_monthly": 45,
+      "amenities": [
+        "parking",
+        "pets_allowed"
+      ],
+      "lease_term_months": 12,
+      "available_from": "2027-05-01",
+      "lease_template_analyzed": false,
+      "source": "sample_seed",
+      "provenance": "sample_seed",
+      "is_real_listing": false,
+      "display_badge": "SAMPLE"
+    },
+    {
+      "listing_id": "SAMPLE-002",
+      "title": "SAMPLE 2BR near Kerrytown",
+      "address_display": "1300 block of Detroit St (sample)",
+      "zone_id": "KERRYTOWN",
+      "lat": 42.281354,
+      "lng": -83.749856,
+      "bedrooms": 2,
+      "bathrooms": 1,
+      "rent_total_monthly": 3140,
+      "rent_per_person_monthly": 1570,
+      "security_deposit": 3140,
+      "fees_one_time": {
+        "application": 25,
+        "admin": 0
+      },
+      "fees_monthly": {
+        "parking": 75,
+        "utility_admin": 0
+      },
+      "utilities_included": [],
+      "est_utilities_per_person_monthly": 75,
+      "amenities": [
+        "air_conditioning",
+        "furnished",
+        "gym",
+        "parking"
+      ],
+      "lease_term_months": 10,
+      "available_from": "2027-05-01",
+      "lease_template_analyzed": false,
+      "source": "sample_seed",
+      "provenance": "sample_seed",
+      "is_real_listing": false,
+      "display_badge": "SAMPLE"
+    },
+    {
+      "listing_id": "SAMPLE-003",
+      "title": "SAMPLE 2BR near Burns Park",
+      "address_display": "1100 block of Wells St (sample)",
+      "zone_id": "BURNS_PARK",
+      "lat": 42.267483,
+      "lng": -83.730434,
+      "bedrooms": 2,
+      "bathrooms": 2,
+      "rent_total_monthly": 2560,
+      "rent_per_person_monthly": 1280,
+      "security_deposit": 2560,
+      "fees_one_time": {
+        "application": 25,
+        "admin": 150
+      },
+      "fees_monthly": {
+        "parking": 100,
+        "utility_admin": 10
+      },
+      "utilities_included": [
+        "heat",
+        "water",
+        "trash"
+      ],
+      "est_utilities_per_person_monthly": 90,
+      "amenities": [
+        "furnished",
+        "parking"
+      ],
+      "lease_term_months": 12,
+      "available_from": "2027-05-01",
+      "lease_template_analyzed": false,
+      "source": "sample_seed",
+      "provenance": "sample_seed",
+      "is_real_listing": false,
+      "display_badge": "SAMPLE"
+    },
+    {
+      "listing_id": "SAMPLE-004",
+      "title": "SAMPLE 3BR near Packard / S State",
+      "address_display": "500 block of Packard St (sample)",
+      "zone_id": "PACKARD",
+      "lat": 42.269455,
+      "lng": -83.73544,
+      "bedrooms": 3,
+      "bathrooms": 2,
+      "rent_total_monthly": 3360,
+      "rent_per_person_monthly": 1120,
+      "security_deposit": 5040,
+      "fees_one_time": {
+        "application": 0,
+        "admin": 250
+      },
+      "fees_monthly": {
+        "parking": null,
+        "utility_admin": 0
+      },
+      "utilities_included": [
+        "trash",
+        "water"
+      ],
+      "est_utilities_per_person_monthly": 60,
+      "amenities": [
+        "pets_allowed"
+      ],
+      "lease_term_months": 12,
+      "available_from": "2027-09-01",
+      "lease_template_analyzed": false,
+      "source": "sample_seed",
+      "provenance": "sample_seed",
+      "is_real_listing": false,
+      "display_badge": "SAMPLE"
+    },
+    {
+      "listing_id": "SAMPLE-005",
+      "title": "SAMPLE 5BR near Oxford / Geddes",
+      "address_display": "500 block of Geddes Ave (sample)",
+      "zone_id": "OXFORD",
+      "lat": 42.276433,
+      "lng": -83.730035,
+      "bedrooms": 5,
+      "bathrooms": 4,
+      "rent_total_monthly": 6950,
+      "rent_per_person_monthly": 1390,
+      "security_deposit": 8687,
+      "fees_one_time": {
+        "application": 50,
+        "admin": 150
+      },
+      "fees_monthly": {
+        "parking": 75,
+        "utility_admin": 0
+      },
+      "utilities_included": [
+        "heat"
+      ],
+      "est_utilities_per_person_monthly": 45,
+      "amenities": [
+        "air_conditioning",
+        "furnished",
+        "parking",
+        "pets_allowed"
+      ],
+      "lease_term_months": 10,
+      "available_from": "2027-09-01",
+      "lease_template_analyzed": false,
+      "source": "sample_seed",
+      "provenance": "sample_seed",
+      "is_real_listing": false,
+      "display_badge": "SAMPLE"
+    },
+    {
+      "listing_id": "SAMPLE-006",
+      "title": "SAMPLE 4BR near North Campus / Plymouth-Murfin",
+      "address_display": "1500 block of Plymouth Rd (sample)",
+      "zone_id": "NORTHWOOD",
+      "lat": 42.297401,
+      "lng": -83.717671,
+      "bedrooms": 4,
+      "bathrooms": 2,
+      "rent_total_monthly": 10400,
+      "rent_per_person_monthly": 2600,
+      "security_deposit": 5300,
+      "fees_one_time": {
+        "application": 0,
+        "admin": 250
+      },
+      "fees_monthly": {
+        "parking": 50,
+        "utility_admin": 10
+      },
+      "utilities_included": [
+        "water"
+      ],
+      "est_utilities_per_person_monthly": 45,
+      "amenities": [
+        "air_conditioning",
+        "parking"
+      ],
+      "lease_term_months": 12,
+      "available_from": "2027-09-01",
+      "lease_template_analyzed": false,
+      "source": "sample_seed",
+      "provenance": "sample_seed",
+      "is_real_listing": false,
+      "display_badge": "SAMPLE",
+      "note": "Deliberately overpriced for price-flag testing."
+    },
+    {
+      "listing_id": "SAMPLE-007",
+      "title": "SAMPLE 4BR near Lower Town / Broadway",
+      "address_display": "1700 block of Broadway St (sample)",
+      "zone_id": "LOWERTOWN",
+      "lat": 42.290303,
+      "lng": -83.746444,
+      "bedrooms": 4,
+      "bathrooms": 2,
+      "rent_total_monthly": 4640,
+      "rent_per_person_monthly": 1160,
+      "security_deposit": 5800,
+      "fees_one_time": {
+        "application": 50,
+        "admin": 150
+      },
+      "fees_monthly": {
+        "parking": 50,
+        "utility_admin": 0
+      },
+      "utilities_included": [],
+      "est_utilities_per_person_monthly": 45,
+      "amenities": [
+        "air_conditioning",
+        "dishwasher",
+        "gym",
+        "in_unit_laundry",
+        "pets_allowed",
+        "parking"
+      ],
+      "lease_term_months": 12,
+      "available_from": "2027-05-01",
+      "lease_template_analyzed": false,
+      "source": "sample_seed",
+      "provenance": "sample_seed",
+      "is_real_listing": false,
+      "display_badge": "SAMPLE"
+    },
+    {
+      "listing_id": "SAMPLE-008",
+      "title": "SAMPLE 2BR near Downtown / Main St",
+      "address_display": "700 block of S Main St (sample)",
+      "zone_id": "DOWNTOWN",
+      "lat": 42.278742,
+      "lng": -83.748148,
+      "bedrooms": 2,
+      "bathrooms": 1,
+      "rent_total_monthly": 3560,
+      "rent_per_person_monthly": 1780,
+      "security_deposit": 3560,
+      "fees_one_time": {
+        "application": 0,
+        "admin": 0
+      },
+      "fees_monthly": {
+        "parking": 50,
+        "utility_admin": 15
+      },
+      "utilities_included": [
+        "trash",
+        "water",
+        "heat"
+      ],
+      "est_utilities_per_person_monthly": 90,
+      "amenities": [
+        "furnished",
+        "in_unit_laundry",
+        "parking",
+        "pets_allowed"
+      ],
+      "lease_term_months": 12,
+      "available_from": "2027-09-01",
+      "lease_template_analyzed": false,
+      "source": "sample_seed",
+      "provenance": "sample_seed",
+      "is_real_listing": false,
+      "display_badge": "SAMPLE"
+    },
+    {
+      "listing_id": "SAMPLE-009",
+      "title": "SAMPLE 2BR near Old West Side",
+      "address_display": "900 block of W Washington St (sample)",
+      "zone_id": "OLD_WEST",
+      "lat": 42.278219,
+      "lng": -83.759939,
+      "bedrooms": 2,
+      "bathrooms": 1,
+      "rent_total_monthly": 2180,
+      "rent_per_person_monthly": 1090,
+      "security_deposit": 2180,
+      "fees_one_time": {
+        "application": 0,
+        "admin": 0
+      },
+      "fees_monthly": {
+        "parking": null,
+        "utility_admin": 10
+      },
+      "utilities_included": [
+        "internet"
+      ],
+      "est_utilities_per_person_monthly": 75,
+      "amenities": [
+        "furnished"
+      ],
+      "lease_term_months": 12,
+      "available_from": "2027-08-15",
+      "lease_template_analyzed": false,
+      "source": "sample_seed",
+      "provenance": "sample_seed",
+      "is_real_listing": false,
+      "display_badge": "SAMPLE"
+    },
+    {
+      "listing_id": "SAMPLE-010",
+      "title": "SAMPLE 2BR near Plymouth Rd / Huron Pkwy",
+      "address_display": "900 block of Nixon Rd (sample)",
+      "zone_id": "HURON_PKWY",
+      "lat": 42.302301,
+      "lng": -83.699346,
+      "bedrooms": 2,
+      "bathrooms": 1,
+      "rent_total_monthly": 900,
+      "rent_per_person_monthly": 450,
+      "security_deposit": 1680,
+      "fees_one_time": {
+        "application": 50,
+        "admin": 150
+      },
+      "fees_monthly": {
+        "parking": 75,
+        "utility_admin": 15
+      },
+      "utilities_included": [],
+      "est_utilities_per_person_monthly": 90,
+      "amenities": [
+        "air_conditioning",
+        "dishwasher",
+        "gym",
+        "in_unit_laundry",
+        "parking"
+      ],
+      "lease_term_months": 12,
+      "available_from": "2027-09-01",
+      "lease_template_analyzed": false,
+      "source": "sample_seed",
+      "provenance": "sample_seed",
+      "is_real_listing": false,
+      "display_badge": "SAMPLE",
+      "note": "Deliberately suspiciously cheap (scam-signal testing)."
+    },
+    {
+      "listing_id": "SAMPLE-011",
+      "title": "SAMPLE 4BR near Briarwood / S State far south",
+      "address_display": "1500 block of Eisenhower Pkwy (sample)",
+      "zone_id": "BRIARWOOD",
+      "lat": 42.241348,
+      "lng": -83.743918,
+      "bedrooms": 4,
+      "bathrooms": 2,
+      "rent_total_monthly": 4000,
+      "rent_per_person_monthly": 1000,
+      "security_deposit": 6000,
+      "fees_one_time": {
+        "application": 0,
+        "admin": 150
+      },
+      "fees_monthly": {
+        "parking": 100,
+        "utility_admin": 10
+      },
+      "utilities_included": [
+        "internet"
+      ],
+      "est_utilities_per_person_monthly": 90,
+      "amenities": [
+        "dishwasher",
+        "furnished",
+        "gym",
+        "in_unit_laundry",
+        "pets_allowed",
+        "parking"
+      ],
+      "lease_term_months": 10,
+      "available_from": "2027-09-01",
+      "lease_template_analyzed": false,
+      "source": "sample_seed",
+      "provenance": "sample_seed",
+      "is_real_listing": false,
+      "display_badge": "SAMPLE"
+    },
+    {
+      "listing_id": "SAMPLE-012",
+      "title": "SAMPLE 3BR near South U / East U",
+      "address_display": "700 block of E University Ave (sample)",
+      "zone_id": "SOUTH_U",
+      "lat": 42.275329,
+      "lng": -83.73319,
+      "bedrooms": 3,
+      "bathrooms": 2,
+      "rent_total_monthly": 4020,
+      "rent_per_person_monthly": 1340,
+      "security_deposit": 5025,
+      "fees_one_time": {
+        "application": 0,
+        "admin": 250
+      },
+      "fees_monthly": {
+        "parking": null,
+        "utility_admin": 15
+      },
+      "utilities_included": [],
+      "est_utilities_per_person_monthly": 45,
+      "amenities": [
+        "in_unit_laundry",
+        "parking",
+        "pets_allowed"
+      ],
+      "lease_term_months": 12,
+      "available_from": "2027-08-15",
+      "lease_template_analyzed": false,
+      "source": "sample_seed",
+      "provenance": "sample_seed",
+      "is_real_listing": false,
+      "display_badge": "SAMPLE"
+    },
+    {
+      "listing_id": "SAMPLE-013",
+      "title": "SAMPLE 2BR near Kerrytown",
+      "address_display": "1100 block of Detroit St (sample)",
+      "zone_id": "KERRYTOWN",
+      "lat": 42.283792,
+      "lng": -83.743452,
+      "bedrooms": 2,
+      "bathrooms": 2,
+      "rent_total_monthly": 2760,
+      "rent_per_person_monthly": 1380,
+      "security_deposit": 2760,
+      "fees_one_time": {
+        "application": 0,
+        "admin": 150
+      },
+      "fees_monthly": {
+        "parking": 50,
+        "utility_admin": 10
+      },
+      "utilities_included": [
+        "internet",
+        "water"
+      ],
+      "est_utilities_per_person_monthly": 60,
+      "amenities": [
+        "dishwasher",
+        "furnished",
+        "parking"
+      ],
+      "lease_term_months": 12,
+      "available_from": "2027-08-15",
+      "lease_template_analyzed": false,
+      "source": "sample_seed",
+      "provenance": "sample_seed",
+      "is_real_listing": false,
+      "display_badge": "SAMPLE"
+    },
+    {
+      "listing_id": "SAMPLE-014",
+      "title": "SAMPLE 1BR near Burns Park",
+      "address_display": "900 block of Wells St (sample)",
+      "zone_id": "BURNS_PARK",
+      "lat": 42.270459,
+      "lng": -83.73048,
+      "bedrooms": 1,
+      "bathrooms": 1,
+      "rent_total_monthly": 1570,
+      "rent_per_person_monthly": 1570,
+      "security_deposit": 1570,
+      "fees_one_time": {
+        "application": 0,
+        "admin": 150
+      },
+      "fees_monthly": {
+        "parking": 100,
+        "utility_admin": 15
+      },
+      "utilities_included": [
+        "trash",
+        "heat",
+        "water"
+      ],
+      "est_utilities_per_person_monthly": 60,
+      "amenities": [
+        "dishwasher",
+        "gym",
+        "in_unit_laundry",
+        "pets_allowed",
+        "parking"
+      ],
+      "lease_term_months": 10,
+      "available_from": "2027-05-01",
+      "lease_template_analyzed": false,
+      "source": "sample_seed",
+      "provenance": "sample_seed",
+      "is_real_listing": false,
+      "display_badge": "SAMPLE"
+    },
+    {
+      "listing_id": "SAMPLE-015",
+      "title": "SAMPLE 1BR near Packard / S State",
+      "address_display": "1700 block of Arch St (sample)",
+      "zone_id": "PACKARD",
+      "lat": 42.269086,
+      "lng": -83.736001,
+      "bedrooms": 1,
+      "bathrooms": 1,
+      "rent_total_monthly": 1600,
+      "rent_per_person_monthly": 1600,
+      "security_deposit": 2000,
+      "fees_one_time": {
+        "application": 0,
+        "admin": 150
+      },
+      "fees_monthly": {
+        "parking": null,
+        "utility_admin": 15
+      },
+      "utilities_included": [],
+      "est_utilities_per_person_monthly": 60,
+      "amenities": [
+        "in_unit_laundry"
+      ],
+      "lease_term_months": 12,
+      "available_from": "2027-09-01",
+      "lease_template_analyzed": false,
+      "source": "sample_seed",
+      "provenance": "sample_seed",
+      "is_real_listing": false,
+      "display_badge": "SAMPLE"
+    },
+    {
+      "listing_id": "SAMPLE-016",
+      "title": "SAMPLE 2BR near Oxford / Geddes",
+      "address_display": "1300 block of Washtenaw Ave (sample)",
+      "zone_id": "OXFORD",
+      "lat": 42.277213,
+      "lng": -83.725604,
+      "bedrooms": 2,
+      "bathrooms": 2,
+      "rent_total_monthly": 2720,
+      "rent_per_person_monthly": 1360,
+      "security_deposit": 3400,
+      "fees_one_time": {
+        "application": 50,
+        "admin": 250
+      },
+      "fees_monthly": {
+        "parking": null,
+        "utility_admin": 0
+      },
+      "utilities_included": [
+        "trash",
+        "internet",
+        "heat"
+      ],
+      "est_utilities_per_person_monthly": 90,
+      "amenities": [
+        "parking"
+      ],
+      "lease_term_months": 12,
+      "available_from": "2027-05-01",
+      "lease_template_analyzed": false,
+      "source": "sample_seed",
+      "provenance": "sample_seed",
+      "is_real_listing": false,
+      "display_badge": "SAMPLE"
+    },
+    {
+      "listing_id": "SAMPLE-017",
+      "title": "SAMPLE 3BR near North Campus / Plymouth-Murfin",
+      "address_display": "1100 block of Traver Rd (sample)",
+      "zone_id": "NORTHWOOD",
+      "lat": 42.298817,
+      "lng": -83.721352,
+      "bedrooms": 3,
+      "bathrooms": 2,
+      "rent_total_monthly": 2730,
+      "rent_per_person_monthly": 910,
+      "security_deposit": 4095,
+      "fees_one_time": {
+        "application": 25,
+        "admin": 250
+      },
+      "fees_monthly": {
+        "parking": null,
+        "utility_admin": 0
+      },
+      "utilities_included": [
+        "water",
+        "trash",
+        "heat"
+      ],
+      "est_utilities_per_person_monthly": 90,
+      "amenities": [
+        "gym"
+      ],
+      "lease_term_months": 12,
+      "available_from": "2027-05-01",
+      "lease_template_analyzed": false,
+      "source": "sample_seed",
+      "provenance": "sample_seed",
+      "is_real_listing": false,
+      "display_badge": "SAMPLE"
+    },
+    {
+      "listing_id": "SAMPLE-018",
+      "title": "SAMPLE 2BR near Lower Town / Broadway",
+      "address_display": "1100 block of Broadway St (sample)",
+      "zone_id": "LOWERTOWN",
+      "lat": 42.288246,
+      "lng": -83.745535,
+      "bedrooms": 2,
+      "bathrooms": 1,
+      "rent_total_monthly": 1920,
+      "rent_per_person_monthly": 960,
+      "security_deposit": 2880,
+      "fees_one_time": {
+        "application": 50,
+        "admin": 0
+      },
+      "fees_monthly": {
+        "parking": 50,
+        "utility_admin": 0
+      },
+      "utilities_included": [],
+      "est_utilities_per_person_monthly": 45,
+      "amenities": [
+        "air_conditioning",
+        "dishwasher",
+        "gym",
+        "in_unit_laundry",
+        "pets_allowed",
+        "parking"
+      ],
+      "lease_term_months": 12,
+      "available_from": "2027-08-15",
+      "lease_template_analyzed": false,
+      "source": "sample_seed",
+      "provenance": "sample_seed",
+      "is_real_listing": false,
+      "display_badge": "SAMPLE"
+    },
+    {
+      "listing_id": "SAMPLE-019",
+      "title": "SAMPLE 3BR near Downtown / Main St",
+      "address_display": "700 block of E Liberty St (sample)",
+      "zone_id": "DOWNTOWN",
+      "lat": 42.277893,
+      "lng": -83.74905,
+      "bedrooms": 3,
+      "bathrooms": 2,
+      "rent_total_monthly": 4680,
+      "rent_per_person_monthly": 1560,
+      "security_deposit": 4680,
+      "fees_one_time": {
+        "application": 50,
+        "admin": 150
+      },
+      "fees_monthly": {
+        "parking": null,
+        "utility_admin": 0
+      },
+      "utilities_included": [
+        "water",
+        "trash"
+      ],
+      "est_utilities_per_person_monthly": 60,
+      "amenities": [
+        "dishwasher",
+        "furnished",
+        "gym",
+        "parking",
+        "pets_allowed"
+      ],
+      "lease_term_months": 12,
+      "available_from": "2027-09-01",
+      "lease_template_analyzed": false,
+      "source": "sample_seed",
+      "provenance": "sample_seed",
+      "is_real_listing": false,
+      "display_badge": "SAMPLE"
+    },
+    {
+      "listing_id": "SAMPLE-020",
+      "title": "SAMPLE 2BR near Old West Side",
+      "address_display": "700 block of W Washington St (sample)",
+      "zone_id": "OLD_WEST",
+      "lat": 42.279861,
+      "lng": -83.758725,
+      "bedrooms": 2,
+      "bathrooms": 2,
+      "rent_total_monthly": 1980,
+      "rent_per_person_monthly": 990,
+      "security_deposit": 2970,
+      "fees_one_time": {
+        "application": 0,
+        "admin": 250
+      },
+      "fees_monthly": {
+        "parking": 75,
+        "utility_admin": 15
+      },
+      "utilities_included": [],
+      "est_utilities_per_person_monthly": 60,
+      "amenities": [
+        "furnished",
+        "in_unit_laundry",
+        "parking"
+      ],
+      "lease_term_months": 12,
+      "available_from": "2027-08-15",
+      "lease_template_analyzed": false,
+      "source": "sample_seed",
+      "provenance": "sample_seed",
+      "is_real_listing": false,
+      "display_badge": "SAMPLE"
+    },
+    {
+      "listing_id": "SAMPLE-021",
+      "title": "SAMPLE 5BR near Plymouth Rd / Huron Pkwy",
+      "address_display": "300 block of Huron Pkwy (sample)",
+      "zone_id": "HURON_PKWY",
+      "lat": 42.300636,
+      "lng": -83.693329,
+      "bedrooms": 5,
+      "bathrooms": 2,
+      "rent_total_monthly": 5200,
+      "rent_per_person_monthly": 1040,
+      "security_deposit": 6500,
+      "fees_one_time": {
+        "application": 0,
+        "admin": 0
+      },
+      "fees_monthly": {
+        "parking": 75,
+        "utility_admin": 15
+      },
+      "utilities_included": [
+        "trash",
+        "water"
+      ],
+      "est_utilities_per_person_monthly": 90,
+      "amenities": [
+        "air_conditioning",
+        "dishwasher",
+        "gym",
+        "in_unit_laundry",
+        "parking"
+      ],
+      "lease_term_months": 12,
+      "available_from": "2027-05-01",
+      "lease_template_analyzed": false,
+      "source": "sample_seed",
+      "provenance": "sample_seed",
+      "is_real_listing": false,
+      "display_badge": "SAMPLE"
+    },
+    {
+      "listing_id": "SAMPLE-022",
+      "title": "SAMPLE 5BR near Briarwood / S State far south",
+      "address_display": "1700 block of Eisenhower Pkwy (sample)",
+      "zone_id": "BRIARWOOD",
+      "lat": 42.24427,
+      "lng": -83.742361,
+      "bedrooms": 5,
+      "bathrooms": 5,
+      "rent_total_monthly": 4050,
+      "rent_per_person_monthly": 810,
+      "security_deposit": 4050,
+      "fees_one_time": {
+        "application": 25,
+        "admin": 250
+      },
+      "fees_monthly": {
+        "parking": 75,
+        "utility_admin": 0
+      },
+      "utilities_included": [
+        "trash",
+        "water",
+        "heat"
+      ],
+      "est_utilities_per_person_monthly": 45,
+      "amenities": [
+        "gym",
+        "in_unit_laundry",
+        "parking"
+      ],
+      "lease_term_months": 12,
+      "available_from": "2027-05-01",
+      "lease_template_analyzed": false,
+      "source": "sample_seed",
+      "provenance": "sample_seed",
+      "is_real_listing": false,
+      "display_badge": "SAMPLE"
+    },
+    {
+      "listing_id": "SAMPLE-023",
+      "title": "SAMPLE 2BR near South U / East U",
+      "address_display": "1700 block of Church St (sample)",
+      "zone_id": "SOUTH_U",
+      "lat": 42.274524,
+      "lng": -83.731565,
+      "bedrooms": 2,
+      "bathrooms": 2,
+      "rent_total_monthly": 3200,
+      "rent_per_person_monthly": 1600,
+      "security_deposit": 4000,
+      "fees_one_time": {
+        "application": 0,
+        "admin": 150
+      },
+      "fees_monthly": {
+        "parking": null,
+        "utility_admin": 15
+      },
+      "utilities_included": [
+        "internet"
+      ],
+      "est_utilities_per_person_monthly": 90,
+      "amenities": [
+        "gym"
+      ],
+      "lease_term_months": 10,
+      "available_from": "2027-08-15",
+      "lease_template_analyzed": false,
+      "source": "sample_seed",
+      "provenance": "sample_seed",
+      "is_real_listing": false,
+      "display_badge": "SAMPLE"
+    },
+    {
+      "listing_id": "SAMPLE-024",
+      "title": "SAMPLE 1BR near Kerrytown",
+      "address_display": "700 block of N Division St (sample)",
+      "zone_id": "KERRYTOWN",
+      "lat": 42.284658,
+      "lng": -83.748228,
+      "bedrooms": 1,
+      "bathrooms": 1,
+      "rent_total_monthly": 1530,
+      "rent_per_person_monthly": 1530,
+      "security_deposit": 1530,
+      "fees_one_time": {
+        "application": 50,
+        "admin": 0
+      },
+      "fees_monthly": {
+        "parking": 100,
+        "utility_admin": 0
+      },
+      "utilities_included": [
+        "water"
+      ],
+      "est_utilities_per_person_monthly": 60,
+      "amenities": [
+        "air_conditioning",
+        "furnished",
+        "gym",
+        "in_unit_laundry",
+        "parking"
+      ],
+      "lease_term_months": 12,
+      "available_from": "2027-08-15",
+      "lease_template_analyzed": false,
+      "source": "sample_seed",
+      "provenance": "sample_seed",
+      "is_real_listing": false,
+      "display_badge": "SAMPLE"
+    }
+  ]
+}

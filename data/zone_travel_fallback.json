@@ -1,0 +1,326 @@
+{
+  "note": "Offline FALLBACK estimates only (straight-line distance heuristics). Never show without the 'estimate' label.",
+  "zones": {
+    "SOUTH_U": {
+      "label": "South U / East U",
+      "lat": 42.2738,
+      "lng": -83.7335
+    },
+    "KERRYTOWN": {
+      "label": "Kerrytown",
+      "lat": 42.2838,
+      "lng": -83.7468
+    },
+    "BURNS_PARK": {
+      "label": "Burns Park",
+      "lat": 42.269,
+      "lng": -83.729
+    },
+    "PACKARD": {
+      "label": "Packard / S State",
+      "lat": 42.2695,
+      "lng": -83.7385
+    },
+    "OXFORD": {
+      "label": "Oxford / Geddes",
+      "lat": 42.2762,
+      "lng": -83.728
+    },
+    "NORTHWOOD": {
+      "label": "North Campus / Plymouth-Murfin",
+      "lat": 42.2985,
+      "lng": -83.7195
+    },
+    "LOWERTOWN": {
+      "label": "Lower Town / Broadway",
+      "lat": 42.289,
+      "lng": -83.744
+    },
+    "DOWNTOWN": {
+      "label": "Downtown / Main St",
+      "lat": 42.28,
+      "lng": -83.7485
+    },
+    "OLD_WEST": {
+      "label": "Old West Side",
+      "lat": 42.278,
+      "lng": -83.7565
+    },
+    "HURON_PKWY": {
+      "label": "Plymouth Rd / Huron Pkwy",
+      "lat": 42.3015,
+      "lng": -83.696
+    },
+    "BRIARWOOD": {
+      "label": "Briarwood / S State far south",
+      "lat": 42.242,
+      "lng": -83.741
+    }
+  },
+  "campus_hubs": {
+    "Central": {
+      "lat": 42.2766,
+      "lng": -83.7385
+    },
+    "North": {
+      "lat": 42.292,
+      "lng": -83.7155
+    }
+  },
+  "estimates": [
+    {
+      "zone_id": "SOUTH_U",
+      "zone_label": "South U / East U",
+      "to_campus": "Central",
+      "straight_line_m": 516,
+      "walk_min_est": 8.6,
+      "bus_door_to_door_min_p50_est": null,
+      "bus_door_to_door_min_p85_est": null,
+      "tier": "fallback",
+      "provenance": "sample_seed"
+    },
+    {
+      "zone_id": "SOUTH_U",
+      "zone_label": "South U / East U",
+      "to_campus": "North",
+      "straight_line_m": 2508,
+      "walk_min_est": 41.8,
+      "bus_door_to_door_min_p50_est": 23.7,
+      "bus_door_to_door_min_p85_est": 30.8,
+      "tier": "fallback",
+      "provenance": "sample_seed"
+    },
+    {
+      "zone_id": "KERRYTOWN",
+      "zone_label": "Kerrytown",
+      "to_campus": "Central",
+      "straight_line_m": 1052,
+      "walk_min_est": 17.5,
+      "bus_door_to_door_min_p50_est": null,
+      "bus_door_to_door_min_p85_est": null,
+      "tier": "fallback",
+      "provenance": "sample_seed"
+    },
+    {
+      "zone_id": "KERRYTOWN",
+      "zone_label": "Kerrytown",
+      "to_campus": "North",
+      "straight_line_m": 2731,
+      "walk_min_est": 45.5,
+      "bus_door_to_door_min_p50_est": 24.7,
+      "bus_door_to_door_min_p85_est": 32.1,
+      "tier": "fallback",
+      "provenance": "sample_seed"
+    },
+    {
+      "zone_id": "BURNS_PARK",
+      "zone_label": "Burns Park",
+      "to_campus": "Central",
+      "straight_line_m": 1151,
+      "walk_min_est": 19.2,
+      "bus_door_to_door_min_p50_est": null,
+      "bus_door_to_door_min_p85_est": null,
+      "tier": "fallback",
+      "provenance": "sample_seed"
+    },
+    {
+      "zone_id": "BURNS_PARK",
+      "zone_label": "Burns Park",
+      "to_campus": "North",
+      "straight_line_m": 2788,
+      "walk_min_est": 46.5,
+      "bus_door_to_door_min_p50_est": 25.0,
+      "bus_door_to_door_min_p85_est": 32.5,
+      "tier": "fallback",
+      "provenance": "sample_seed"
+    },
+    {
+      "zone_id": "PACKARD",
+      "zone_label": "Packard / S State",
+      "to_campus": "Central",
+      "straight_line_m": 789,
+      "walk_min_est": 13.2,
+      "bus_door_to_door_min_p50_est": null,
+      "bus_door_to_door_min_p85_est": null,
+      "tier": "fallback",
+      "provenance": "sample_seed"
+    },
+    {
+      "zone_id": "PACKARD",
+      "zone_label": "Packard / S State",
+      "to_campus": "North",
+      "straight_line_m": 3137,
+      "walk_min_est": 52.3,
+      "bus_door_to_door_min_p50_est": 26.6,
+      "bus_door_to_door_min_p85_est": 34.6,
+      "tier": "fallback",
+      "provenance": "sample_seed"
+    },
+    {
+      "zone_id": "OXFORD",
+      "zone_label": "Oxford / Geddes",
+      "to_campus": "Central",
+      "straight_line_m": 865,
+      "walk_min_est": 14.4,
+      "bus_door_to_door_min_p50_est": null,
+      "bus_door_to_door_min_p85_est": null,
+      "tier": "fallback",
+      "provenance": "sample_seed"
+    },
+    {
+      "zone_id": "OXFORD",
+      "zone_label": "Oxford / Geddes",
+      "to_campus": "North",
+      "straight_line_m": 2036,
+      "walk_min_est": 33.9,
+      "bus_door_to_door_min_p50_est": 21.5,
+      "bus_door_to_door_min_p85_est": 27.9,
+      "tier": "fallback",
+      "provenance": "sample_seed"
+    },
+    {
+      "zone_id": "NORTHWOOD",
+      "zone_label": "North Campus / Plymouth-Murfin",
+      "to_campus": "Central",
+      "straight_line_m": 2894,
+      "walk_min_est": 48.2,
+      "bus_door_to_door_min_p50_est": 25.5,
+      "bus_door_to_door_min_p85_est": 33.1,
+      "tier": "fallback",
+      "provenance": "sample_seed"
+    },
+    {
+      "zone_id": "NORTHWOOD",
+      "zone_label": "North Campus / Plymouth-Murfin",
+      "to_campus": "North",
+      "straight_line_m": 794,
+      "walk_min_est": 13.2,
+      "bus_door_to_door_min_p50_est": null,
+      "bus_door_to_door_min_p85_est": null,
+      "tier": "fallback",
+      "provenance": "sample_seed"
+    },
+    {
+      "zone_id": "LOWERTOWN",
+      "zone_label": "Lower Town / Broadway",
+      "to_campus": "Central",
+      "straight_line_m": 1451,
+      "walk_min_est": 24.2,
+      "bus_door_to_door_min_p50_est": 18.8,
+      "bus_door_to_door_min_p85_est": 24.4,
+      "tier": "fallback",
+      "provenance": "sample_seed"
+    },
+    {
+      "zone_id": "LOWERTOWN",
+      "zone_label": "Lower Town / Broadway",
+      "to_campus": "North",
+      "straight_line_m": 2368,
+      "walk_min_est": 39.5,
+      "bus_door_to_door_min_p50_est": 23.1,
+      "bus_door_to_door_min_p85_est": 30.0,
+      "tier": "fallback",
+      "provenance": "sample_seed"
+    },
+    {
+      "zone_id": "DOWNTOWN",
+      "zone_label": "Downtown / Main St",
+      "to_campus": "Central",
+      "straight_line_m": 905,
+      "walk_min_est": 15.1,
+      "bus_door_to_door_min_p50_est": null,
+      "bus_door_to_door_min_p85_est": null,
+      "tier": "fallback",
+      "provenance": "sample_seed"
+    },
+    {
+      "zone_id": "DOWNTOWN",
+      "zone_label": "Downtown / Main St",
+      "to_campus": "North",
+      "straight_line_m": 3025,
+      "walk_min_est": 50.4,
+      "bus_door_to_door_min_p50_est": 26.1,
+      "bus_door_to_door_min_p85_est": 33.9,
+      "tier": "fallback",
+      "provenance": "sample_seed"
+    },
+    {
+      "zone_id": "OLD_WEST",
+      "zone_label": "Old West Side",
+      "to_campus": "Central",
+      "straight_line_m": 1489,
+      "walk_min_est": 24.8,
+      "bus_door_to_door_min_p50_est": 18.9,
+      "bus_door_to_door_min_p85_est": 24.6,
+      "tier": "fallback",
+      "provenance": "sample_seed"
+    },
+    {
+      "zone_id": "OLD_WEST",
+      "zone_label": "Old West Side",
+      "to_campus": "North",
+      "straight_line_m": 3715,
+      "walk_min_est": 61.9,
+      "bus_door_to_door_min_p50_est": 29.3,
+      "bus_door_to_door_min_p85_est": 38.1,
+      "tier": "fallback",
+      "provenance": "sample_seed"
+    },
+    {
+      "zone_id": "HURON_PKWY",
+      "zone_label": "Plymouth Rd / Huron Pkwy",
+      "to_campus": "Central",
+      "straight_line_m": 4460,
+      "walk_min_est": 74.3,
+      "bus_door_to_door_min_p50_est": 32.8,
+      "bus_door_to_door_min_p85_est": 42.6,
+      "tier": "fallback",
+      "provenance": "sample_seed"
+    },
+    {
+      "zone_id": "HURON_PKWY",
+      "zone_label": "Plymouth Rd / Huron Pkwy",
+      "to_campus": "North",
+      "straight_line_m": 1920,
+      "walk_min_est": 32.0,
+      "bus_door_to_door_min_p50_est": 21.0,
+      "bus_door_to_door_min_p85_est": 27.3,
+      "tier": "fallback",
+      "provenance": "sample_seed"
+    },
+    {
+      "zone_id": "BRIARWOOD",
+      "zone_label": "Briarwood / S State far south",
+      "to_campus": "Central",
+      "straight_line_m": 3853,
+      "walk_min_est": 64.2,
+      "bus_door_to_door_min_p50_est": 30.0,
+      "bus_door_to_door_min_p85_est": 39.0,
+      "tier": "fallback",
+      "provenance": "sample_seed"
+    },
+    {
+      "zone_id": "BRIARWOOD",
+      "zone_label": "Briarwood / S State far south",
+      "to_campus": "North",
+      "straight_line_m": 5943,
+      "walk_min_est": 99.0,
+      "bus_door_to_door_min_p50_est": 39.7,
+      "bus_door_to_door_min_p85_est": 51.6,
+      "tier": "fallback",
+      "provenance": "sample_seed"
+    },
+    {
+      "zone_id": "CENTRAL_HUB",
+      "zone_label": "Central Campus",
+      "to_campus": "North",
+      "straight_line_m": 2552,
+      "walk_min_est": 42.5,
+      "bus_door_to_door_min_p50_est": 18.0,
+      "bus_door_to_door_min_p85_est": 25.0,
+      "tier": "fallback",
+      "provenance": "sample_seed",
+      "note": "Central<->North by Magic Bus; replace with live/historical data ASAP."
+    }
+  ]
+}

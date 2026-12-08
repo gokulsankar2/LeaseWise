@@ -1,0 +1,11 @@
+.DS_Store
+__pycache__/
+*.pyc
+.env
+.env.*
+*.key
+secrets/
+# Never commit real leases or personal documents
+private/
+*.pdf
+*.docx

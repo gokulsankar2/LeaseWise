@@ -1,0 +1,59 @@
+{
+  "note": "Property-based commute checks. Implement as automated tests against the planner service.",
+  "cases": [
+    {
+      "case_id": "C01",
+      "description": "Leave-by time must be earlier for a farther address.",
+      "home_a_zone": "SOUTH_U",
+      "home_b_zone": "BRIARWOOD",
+      "class": "MATH 217 MO 09:00 EH",
+      "assert": "leave_by(home_b) < leave_by(home_a)"
+    },
+    {
+      "case_id": "C02",
+      "description": "Leave-by uses p85 not p50: leave_by(p85) <= leave_by(p50).",
+      "home_a_zone": "NORTHWOOD",
+      "class": "PSYCH 111 TU 09:00 AH",
+      "assert": "leave_by_p85 <= leave_by_p50"
+    },
+    {
+      "case_id": "C03",
+      "description": "TU/TH gap 10:30->15:00 from NORTHWOOD (near North Campus): going home should be YES.",
+      "home_a_zone": "NORTHWOOD",
+      "gap": "TU 10:30-15:00 AH->BBB",
+      "min_useful_minutes": 30,
+      "assert": "go_home == true"
+    },
+    {
+      "case_id": "C04",
+      "description": "MO/WE 09:50 EH -> 10:30 DOW (Central->North, 40 min) must NOT suggest going home and should not be flagged tight if p85 Central->North <= 35 min.",
+      "home_a_zone": "BRIARWOOD",
+      "gap": "MO 09:50-10:30 EH->DOW",
+      "min_useful_minutes": 30,
+      "assert": "go_home == false"
+    },
+    {
+      "case_id": "C05",
+      "description": "If min_useful_minutes is raised to 240, the TU/TH gap decision flips to NO.",
+      "home_a_zone": "NORTHWOOD",
+      "gap": "TU 10:30-15:00 AH->BBB",
+      "min_useful_minutes": 240,
+      "assert": "go_home == false"
+    },
+    {
+      "case_id": "C06",
+      "description": "Every returned estimate carries a tier in {live, historical, scheduled, fallback}.",
+      "assert": "all(item.tier in TIERS)"
+    },
+    {
+      "case_id": "C07",
+      "description": "Weekly totals equal the sum of the per-trip p85 times for all trips in the week.",
+      "assert": "weekly_total == sum(trips.p85)"
+    },
+    {
+      "case_id": "C08",
+      "description": "With all external APIs disabled, the planner still returns results using the fallback tier and shows the estimate label.",
+      "assert": "degraded_mode_ok"
+    }
+  ]
+}
